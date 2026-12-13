@@ -1,0 +1,42 @@
+name: forecast
+on:
+  schedule:
+    # 12:15 UTC is 4:15am PST / 5:15am PDT, before dawn all year.
+    # Two later retries cover GitHub delays; an issued day is never rewritten.
+    - cron: "15 12 * * *"
+    - cron: "50 12 * * *"
+    - cron: "25 13 * * *"
+    # Evening run scores the Eagle's Point prediction after sunset.
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: forecast
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install opentimestamps-client
+      - name: Issue, score, rebuild ledger
+        run: python -m forecast.run
+      - name: Timestamp new predictions, upgrade older stamps
+        run: |
+          for f in predictions/*.json; do
+            [ -f "$f.ots" ] || ots stamp "$f" || echo "stamp failed for $f"
+          done
+          for s in predictions/*.ots; do
+            [ -f "$s" ] && ots upgrade "$s" >/dev/null 2>&1 || true
+          done
+          find predictions -name '*.bak' -delete
+      - name: Commit
+        run: |
+          git config user.name "fog-forecast-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A predictions outcomes docs
+          git diff --cached --quiet || git commit -m "forecast $(TZ=America/Los_Angeles date +%F' '%H:%M) PT"
+          git push

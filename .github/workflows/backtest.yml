@@ -1,0 +1,26 @@
+name: backtest
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: first day (YYYY-MM-DD)
+        default: "2023-11-01"
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m forecast.backtest --start "${{ inputs.start }}"
+      - run: cat backtest/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - run: |
+          git config user.name "fog-forecast-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backtest
+          git diff --cached --quiet || git commit -m "backtest from ${{ inputs.start }}"
+          git push
