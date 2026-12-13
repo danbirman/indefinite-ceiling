@@ -32,23 +32,27 @@ section+section{margin-top:3rem}
 .score{margin:0 0 1.5rem;color:var(--mid)} .score span{color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
 table{width:100%;border-collapse:collapse;font:.8125rem/1.45 var(--mono);font-variant-numeric:tabular-nums}
 th{text-align:left;font-weight:400;color:var(--mid);text-transform:uppercase;letter-spacing:.1em;font-size:.6875rem;padding:0 1rem .6rem 0;border-bottom:1px solid var(--ink)}
-td{padding:.7rem 1rem .7rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td{padding:.7rem 1rem .7rem 0;vertical-align:top}
 .date{white-space:nowrap} .pts{display:block;color:var(--mid);font-size:.6875rem}
-.fc .w{text-transform:uppercase;letter-spacing:.06em} tbody{border-bottom:1px solid var(--rule)}
+.fc .w{text-transform:uppercase;letter-spacing:.06em} tbody{border-bottom:1px solid var(--rule)} .v{color:var(--mid)}
 .why{color:var(--mid);max-width:22rem} .proof{white-space:nowrap} .dim{color:var(--mid)}
 tr.wrong .v,tr.wrong .w{color:var(--wrong)} tr.wrong .w{text-decoration:line-through;text-decoration-thickness:1px}
-tr:not(.first) td{border-top:0} .same{color:transparent} tbody tr.first td{border-top:1px solid var(--rule)} td{border-bottom:0}
+.same{color:transparent} tbody tr.first td{border-top:1px solid var(--rule)}
+.proof a+a{margin-left:.6em}
 .method{margin-top:4rem;padding-top:1.5rem;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.5rem 3rem;font-size:.875rem;color:var(--mid)}
 .method p{margin:0} .method h2{color:var(--ink)}
 @media (max-width:46rem){
  header{grid-template-columns:1fr}
- thead{position:absolute;left:-9999px}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  table,tbody,tr,td{display:block}
- tr{display:grid;grid-template-columns:1fr 1fr;gap:.35rem 1rem;padding:1rem 0;border-bottom:1px solid var(--rule)}
- td{border:0;padding:0}
- td::before{content:attr(data-l);display:block;font-size:.625rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mid)}
- td:empty{display:none} .same{display:none} tbody tr.first td{border-top:0}
- .date,.why{grid-column:1/-1} .date::before{display:none} .date{font-size:.875rem}
+ tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"date date" "pos v" "fc obs" "why why" "proof proof";gap:.3rem 1rem;padding:.6rem 0 .4rem}
+ tbody tr.first{border-top:1px solid var(--rule);padding-top:1.1rem} tbody tr.first td{border-top:0}
+ td{padding:0} td:empty,.same{display:none}
+ .date{grid-area:date;font:1rem var(--serif);margin-bottom:.35rem} .pos{grid-area:pos;color:var(--ink)}
+ .v{grid-area:v;text-align:right} .fc{grid-area:fc} .obs{grid-area:obs}
+ .fc::before,.obs::before{content:attr(data-l);display:block;font-size:.625rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mid)}
+ .why{grid-area:why;font-size:.75rem;max-width:none;margin-top:.2rem}
+ .proof{grid-area:proof} .proof a{display:inline-block;padding:.6rem .4rem .6rem 0;margin:-.35rem 0}
 }
 </style></head><body>
 <header>
@@ -62,6 +66,6 @@ tr:not(.first) td{border-top:0} .same{color:transparent} tbody tr.first td{borde
 <footer class="method">
 <div><h2 class="label">Rule v1</h2><p>Two points if Half Moon Bay or SFO reports a ceiling at or below 2,000 ft at issue time. One point if pressure at SFO is at least 1.0 mb above Sacramento (onshore flow). Minus two if it is 1.5 mb or more below. One point for an inversion based at or below 900 m and at least 2&#8239;&deg;C strong on the last Oakland balloon. One point if SFO is within 3&#8239;&deg;F of saturation. Fog at 2 points for Grand View Park and 4 for Eagle's Point.</p></div>
 <div><h2 class="label">Proof</h2><p>Each forecast is a file committed once at about 4:15 am Pacific, kept in <a href="https://github.com/danbirman/indefinite-ceiling/commits/main/predictions">git history</a> and stamped with <a href="https://opentimestamps.org">OpenTimestamps</a>, which anchors it to the Bitcoin chain within hours. Anyone can check when it was written.</p></div>
-<div><h2 class="label">Scoring</h2><p>Photographs are judged clear, partial or socked in. Partial and socked in count as fog. Until a photograph is logged, airport reports from Half Moon Bay and SFO stand in. Data: NOAA, through the <a href="https://mesonet.agron.iastate.edu">Iowa Environmental Mesonet</a>. Source on <a href="https://github.com/danbirman/indefinite-ceiling">GitHub</a>.</p></div>
+<div><h2 class="label">Scoring</h2><p>Photographs are judged clear, partial or socked in. Partial and socked in count as fog. On days without a photograph, a public wildfire camera judges at 7 am and at sunset: Nichol Knob's view of Sutro Tower, and the camera at Sutro's base looking at the Golden Gate (images: ALERTCalifornia | UC San Diego). Failing that, airport reports from Half Moon Bay and SFO stand in. Data: NOAA, through the <a href="https://mesonet.agron.iastate.edu">Iowa Environmental Mesonet</a>. Source on <a href="https://github.com/danbirman/indefinite-ceiling">GitHub</a>.</p></div>
 </footer>
 </body></html>

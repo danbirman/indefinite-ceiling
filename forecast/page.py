@@ -98,16 +98,16 @@ def build_page(root):
         if r["stamped"]:
             proof += f' <a href="{gh}/blob/main/predictions/{r["date"]}.json.ots">stamp</a>'
         trs.append(
-            f'<tr class="{v or "open"}{" first" if first else ""}">'
-            f'<td class="date{"" if first else " same"}" data-l="Date">{_day(r["date"])}</td>'
-            f'<td data-l="Position">{e(POS_SHORT[r["pos"]])}</td>'
-            f'<td class="fc" data-l="Forecast"><span class="w">{"fog" if pr["fog"] else "clear"}</span>'
-            f'<span class="pts">{pr["points"]} pts, fog at {pr["threshold"]}</span></td>'
-            f'<td data-l="Observed">{e(obs) or "<span class=dim>pending</span>"}'
+            f'<tr role="row" class="{v or "open"}{" first" if first else ""}">'
+            f'<td role="cell" class="date{"" if first else " same"}" data-l="Date">{_day(r["date"])}</td>'
+            f'<td role="cell" class="pos" data-l="Position">{e(POS_SHORT[r["pos"]])}</td>'
+            f'<td role="cell" class="fc" data-l="Forecast"><span class="w">{"fog" if pr["fog"] else "clear"}</span>'
+            f'<span class="pts">{pr["points"]} pt{"" if abs(pr["points"]) == 1 else "s"}, fog at {pr["threshold"]}</span></td>'
+            f'<td role="cell" class="obs" data-l="Observed">{e(obs) or "<span class=dim>pending</span>"}'
             f'{f"<span class=pts>{obs_note}</span>" if obs_note else ""}</td>'
-            f'<td class="v" data-l="Verdict">{"<strong>wrong</strong>" if v == "wrong" else (v or "")}</td>'
-            f'<td class="why" data-l="Reasoning">{e("; ".join(pr["reasons"]))}</td>'
-            f'<td class="proof" data-l="Proof">{proof}</td></tr>')
+            f'<td role="cell" class="v" data-l="Verdict">{"<strong>wrong</strong>" if v == "wrong" else (v or "")}</td>'
+            f'<td role="cell" class="why" data-l="Reasoning">{e("; ".join(pr["reasons"]))}</td>'
+            f'<td role="cell" class="proof" data-l="Proof">{proof}</td></tr>')
     ph, pn = _tally(rows, "photo")
     ch, cn = _tally(rows, "cam")
     ah, an = _tally(rows, "proxy")
@@ -117,8 +117,8 @@ def build_page(root):
     table = ""
     if rows:
         table = f"""<section aria-labelledby="ledger-h"><h2 id="ledger-h" class="label">Ledger</h2>{score}
-<table><thead><tr><th scope="col">Date</th><th scope="col">Position</th><th scope="col">Forecast</th><th scope="col">Observed</th><th scope="col">Verdict</th><th scope="col">Reasoning</th><th scope="col">Proof</th></tr></thead>
-<tbody>{''.join(trs)}</tbody></table></section>"""
+<table role="table" aria-labelledby="ledger-h"><thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Date</th><th role="columnheader" scope="col">Position</th><th role="columnheader" scope="col">Forecast</th><th role="columnheader" scope="col">Observed</th><th role="columnheader" scope="col">Verdict</th><th role="columnheader" scope="col">Reasoning</th><th role="columnheader" scope="col">Proof</th></tr></thead>
+<tbody role="rowgroup">{''.join(trs)}</tbody></table></section>"""
 
     doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
@@ -154,23 +154,27 @@ section+section{{margin-top:3rem}}
 .score{{margin:0 0 1.5rem;color:var(--mid)}} .score span{{color:var(--ink);font-variant-numeric:lining-nums tabular-nums}}
 table{{width:100%;border-collapse:collapse;font:.8125rem/1.45 var(--mono);font-variant-numeric:tabular-nums}}
 th{{text-align:left;font-weight:400;color:var(--mid);text-transform:uppercase;letter-spacing:.1em;font-size:.6875rem;padding:0 1rem .6rem 0;border-bottom:1px solid var(--ink)}}
-td{{padding:.7rem 1rem .7rem 0;border-bottom:1px solid var(--rule);vertical-align:top}}
+td{{padding:.7rem 1rem .7rem 0;vertical-align:top}}
 .date{{white-space:nowrap}} .pts{{display:block;color:var(--mid);font-size:.6875rem}}
-.fc .w{{text-transform:uppercase;letter-spacing:.06em}} tbody{{border-bottom:1px solid var(--rule)}}
+.fc .w{{text-transform:uppercase;letter-spacing:.06em}} tbody{{border-bottom:1px solid var(--rule)}} .v{{color:var(--mid)}}
 .why{{color:var(--mid);max-width:22rem}} .proof{{white-space:nowrap}} .dim{{color:var(--mid)}}
 tr.wrong .v,tr.wrong .w{{color:var(--wrong)}} tr.wrong .w{{text-decoration:line-through;text-decoration-thickness:1px}}
-tr:not(.first) td{{border-top:0}} .same{{color:transparent}} tbody tr.first td{{border-top:1px solid var(--rule)}} td{{border-bottom:0}}
+.same{{color:transparent}} tbody tr.first td{{border-top:1px solid var(--rule)}}
+.proof a+a{{margin-left:.6em}}
 .method{{margin-top:4rem;padding-top:1.5rem;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.5rem 3rem;font-size:.875rem;color:var(--mid)}}
 .method p{{margin:0}} .method h2{{color:var(--ink)}}
 @media (max-width:46rem){{
  header{{grid-template-columns:1fr}}
- thead{{position:absolute;left:-9999px}}
+ thead{{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
  table,tbody,tr,td{{display:block}}
- tr{{display:grid;grid-template-columns:1fr 1fr;gap:.35rem 1rem;padding:1rem 0;border-bottom:1px solid var(--rule)}}
- td{{border:0;padding:0}}
- td::before{{content:attr(data-l);display:block;font-size:.625rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mid)}}
- td:empty{{display:none}} .same{{display:none}} tbody tr.first td{{border-top:0}}
- .date,.why{{grid-column:1/-1}} .date::before{{display:none}} .date{{font-size:.875rem}}
+ tr{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"date date" "pos v" "fc obs" "why why" "proof proof";gap:.3rem 1rem;padding:.6rem 0 .4rem}}
+ tbody tr.first{{border-top:1px solid var(--rule);padding-top:1.1rem}} tbody tr.first td{{border-top:0}}
+ td{{padding:0}} td:empty,.same{{display:none}}
+ .date{{grid-area:date;font:1rem var(--serif);margin-bottom:.35rem}} .pos{{grid-area:pos;color:var(--ink)}}
+ .v{{grid-area:v;text-align:right}} .fc{{grid-area:fc}} .obs{{grid-area:obs}}
+ .fc::before,.obs::before{{content:attr(data-l);display:block;font-size:.625rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mid)}}
+ .why{{grid-area:why;font-size:.75rem;max-width:none;margin-top:.2rem}}
+ .proof{{grid-area:proof}} .proof a{{display:inline-block;padding:.6rem .4rem .6rem 0;margin:-.35rem 0}}
 }}
 </style></head><body>
 <header>
