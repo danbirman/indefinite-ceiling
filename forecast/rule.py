@@ -115,7 +115,7 @@ def score(f):
     c = f.get("lowest_ceiling_ft")
     if c is not None and c <= 2000:
         pts += 2
-        why.append(f"+2 ceiling {int(c)} ft on the coast now")
+        why.append(f"+2 ceiling {int(c):,} ft on the coast now")
     g = f.get("gradient_sfo_sac_mb")
     if g is not None:
         if g >= 1.0:
