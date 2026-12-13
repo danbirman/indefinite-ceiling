@@ -154,8 +154,8 @@ def combine(shots):
 def capture(day, pos, vt, now):
     """Returns an outcome dict when this position is settled (scored, or its
     window closed), else None so a later run tries again."""
-    if now < vt - CAPTURE_EARLY:
-        return None
+    if now < vt - CAPTURE_EARLY or now > vt + CAPTURE_LATE + timedelta(minutes=20):
+        return None  # not yet, or long gone: a frame from now would describe the wrong moment
     closing = now > vt + CAPTURE_LATE
     cams = CAMS.get(pos, [])
     if not cams:

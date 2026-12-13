@@ -72,3 +72,7 @@ def test_webcam():
     nk = webcam.CAMS["grandview"][0]
     assert not webcam.on_preset(ref, nk)  # another camera's bar
     assert not webcam.on_preset(frame(0), s2)  # wrong size
+    from datetime import timedelta
+    vt = datetime(2026, 12, 13, 15, 0, tzinfo=timezone.utc)
+    assert webcam.capture("x", "grandview", vt, vt - timedelta(minutes=30)) is None
+    assert webcam.capture("x", "grandview", vt, vt + timedelta(hours=12)) is None
