@@ -17,12 +17,14 @@ def _load(root):
     for p in sorted((root / "predictions").glob("*.json"), reverse=True):
         rec = json.loads(p.read_text())
         o = root / "outcomes" / p.name
-        out = json.loads(o.read_text()).get("airport_proxy", {}) if o.exists() else {}
+        oj = json.loads(o.read_text()) if o.exists() else {}
+        out, cams = oj.get("airport_proxy", {}), oj.get("webcam", {})
         for pos, pr in rec["predictions"].items():
             rows.append({
                 "date": rec["date"], "pos": pos, "rule": rec.get("rule", ""),
                 "issued": rec["inputs"]["issued_utc"], "pr": pr,
                 "proxy": out.get(pos), "photo": photos.get((rec["date"], pos)),
+                "cam": (cams.get(pos) or {}).get("verdict"),
                 "stamped": (p.parent / (p.name + ".ots")).exists(),
             })
     return rows
@@ -32,7 +34,7 @@ def _tally(rows, key):
     n = hit = 0
     for r in rows:
         truth = r[key]
-        if key == "photo":
+        if key in ("photo", "cam"):
             truth = None if truth is None else truth != "clear"
         if truth is None:
             continue
@@ -48,6 +50,8 @@ POS_WHEN = {"grandview": "dawn", "eaglespoint": "sunset"}
 def _verdict(r):
     if r["photo"] is not None:
         return ("right" if r["pr"]["fog"] == (r["photo"] != "clear") else "wrong"), "photograph"
+    if r["cam"] is not None:
+        return ("right" if r["pr"]["fog"] == (r["cam"] != "clear") else "wrong"), "webcam"
     if r["proxy"] is not None:
         return ("right" if r["pr"]["fog"] == r["proxy"] else "wrong"), "airport"
     return None, None
@@ -88,8 +92,8 @@ def build_page(root):
         first = r["date"] != prev
         prev = r["date"]
         v, by = _verdict(r)
-        obs = r["photo"] or ({True: "fog", False: "clear", None: ""}[r["proxy"]])
-        obs_note = "photo" if r["photo"] else ("airport" if r["proxy"] is not None else "")
+        obs = r["photo"] or r["cam"] or ({True: "fog", False: "clear", None: ""}[r["proxy"]])
+        obs_note = by or ""
         proof = f'<a href="{gh}/blob/main/predictions/{r["date"]}.json">record</a>'
         if r["stamped"]:
             proof += f' <a href="{gh}/blob/main/predictions/{r["date"]}.json.ots">stamp</a>'
@@ -105,8 +109,10 @@ def build_page(root):
             f'<td class="why" data-l="Reasoning">{e("; ".join(pr["reasons"]))}</td>'
             f'<td class="proof" data-l="Proof">{proof}</td></tr>')
     ph, pn = _tally(rows, "photo")
+    ch, cn = _tally(rows, "cam")
     ah, an = _tally(rows, "proxy")
     score = (f'<p class="score"><span>{ph}</span> right of {pn} judged by photograph. '
+             f'<span>{ch}</span> of {cn} by webcam. '
              f'<span>{ah}</span> of {an} by airport report.</p>' if rows else "")
     table = ""
     if rows:
@@ -178,7 +184,7 @@ tr:not(.first) td{{border-top:0}} .same{{color:transparent}} tbody tr.first td{{
 <footer class="method">
 <div><h2 class="label">Rule v1</h2><p>Two points if Half Moon Bay or SFO reports a ceiling at or below 2,000 ft at issue time. One point if pressure at SFO is at least 1.0 mb above Sacramento (onshore flow). Minus two if it is 1.5 mb or more below. One point for an inversion based at or below 900 m and at least 2&#8239;&deg;C strong on the last Oakland balloon. One point if SFO is within 3&#8239;&deg;F of saturation. Fog at 2 points for Grand View Park and 4 for Eagle's Point.</p></div>
 <div><h2 class="label">Proof</h2><p>Each forecast is a file committed once at about 4:15 am Pacific, kept in <a href="{gh}/commits/main/predictions">git history</a> and stamped with <a href="https://opentimestamps.org">OpenTimestamps</a>, which anchors it to the Bitcoin chain within hours. Anyone can check when it was written.</p></div>
-<div><h2 class="label">Scoring</h2><p>Photographs are judged clear, partial or socked in. Partial and socked in count as fog. Until a photograph is logged, airport reports from Half Moon Bay and SFO stand in. Data: NOAA, through the <a href="https://mesonet.agron.iastate.edu">Iowa Environmental Mesonet</a>. Source on <a href="{gh}">GitHub</a>.</p></div>
+<div><h2 class="label">Scoring</h2><p>Photographs are judged clear, partial or socked in. Partial and socked in count as fog. On days without a photograph, a public wildfire camera judges at 7 am and at sunset: Nichol Knob's view of Sutro Tower, and the camera at Sutro's base looking at the Golden Gate (images: ALERTCalifornia | UC San Diego). Failing that, airport reports from Half Moon Bay and SFO stand in. Data: NOAA, through the <a href="https://mesonet.agron.iastate.edu">Iowa Environmental Mesonet</a>. Source on <a href="{gh}">GitHub</a>.</p></div>
 </footer>
 </body></html>
 """

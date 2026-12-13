@@ -1,0 +1,208 @@
+"""Webcam scoring: an automatic eye at each verify time.
+
+The cameras are ALERTCalifornia wildfire cameras (UC San Diego). They pan and
+tilt, but each rests on a home preset most of the time. Every frame prints the
+camera's pan, tilt and zoom in its black information bar, so a frame is used
+only when that printed text matches, pixel for pixel, the bar on the clear
+frame the boxes were drawn on (forecast/refs/). The published metadata lags
+the frames, so the bar is the honest check.
+
+Measure: edge energy (mean absolute difference between neighbouring pixels)
+inside a box on the target, minus the same inside a box of empty sky nearby.
+The sky box carries sensor noise and JPEG grain, which rise at dawn; taking it
+away leaves the detail that belongs to the landmark. Fog erases that detail.
+
+    ratio = (target - sky) / (clear_target - clear_sky)
+    ratio >= PARTIAL_AT -> clear;  >= SOCKED_AT -> partial;  else socked
+
+Grand View has a second sensor: Sutro Tower's own base camera at 254 m. If the
+rooftops a kilometre below it vanish, the camera is in cloud, so the top of
+the tower (555 m) is too. That can only ever say "socked".
+
+Dan's photo in photos.csv always outranks this. Full frames, information bar
+and logos intact, are archived in evidence/ as ALERTCalifornia's crediting
+rules ask; credit "ALERTCalifornia | UC San Diego".
+"""
+import argparse
+import io
+import json
+import pathlib
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+EVID = ROOT / "evidence"
+UA = {"User-Agent": "indefinite-ceiling fog study (github.com/danbirman/indefinite-ceiling)"}
+AC_FRAME = "https://cameras.alertcalifornia.org/public-camera-data/{id}/latest-frame.jpg"
+CREDIT = "ALERTCalifornia | UC San Diego"
+
+PARTIAL_AT = 0.6
+SOCKED_AT = 0.25
+MIN_SKY_BRIGHTNESS = 50  # 0-255; darker than this at the sky box: wait for light
+CAPTURE_EARLY = timedelta(minutes=5)
+CAPTURE_LATE = timedelta(minutes=50)  # 7am is before sunrise in winter
+
+
+def _px(x0, y0, x1, y1, w=1920, h=1080):
+    return (round(x0 / w, 4), round(y0 / h, 4), round(x1 / w, 4), round(y1 / h, 4))
+
+
+# Boxes drawn on frames of Dec 13 2026, 10:28 to 10:47 PST (clear, hazy).
+# ref = (target - sky) edge energy on those frames.
+# bar = x range (pixels, y 1048 to 1078) of the "X:.. Y:.. Z:.." text.
+NICHOL = {"id": "nicholknob-cam01", "where": "Nichol Knob, Richmond, 19 km NE of Sutro",
+          "preset": "X:-154.37 Y:-10.25 Z:1.0", "bar": (375, 720)}
+SUTRO2 = {"id": "sutrotower-cam02", "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
+          "preset": "X:-18.60 Y:-2.73 Z:1.0", "bar": (296, 547)}
+REFS = pathlib.Path(__file__).resolve().parent / "refs"
+BAR_Y = (1048, 1078)
+BAR_TOL = 2.0  # mean abs grey-level difference; same text scores ~0.05, other text ~10
+CAMS = {
+    "grandview": [
+        {**NICHOL, "role": "target", "roi": _px(745, 236, 770, 262),
+         "sky": _px(800, 236, 825, 262), "ref": 1.17},
+        {**SUTRO2, "role": "in_cloud", "roi": _px(1300, 620, 1500, 720),
+         "sky": _px(1100, 420, 1150, 484), "ref": 27.0},
+    ],
+    "eaglespoint": [
+        {**SUTRO2, "role": "target", "roi": _px(995, 488, 1045, 552),
+         "sky": _px(1100, 420, 1150, 484), "ref": 6.47},
+    ],
+}
+
+
+def _get(url, tries=3, timeout=40):
+    last = None
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception as e:
+            last = e
+            time.sleep(4 * (i + 1))
+    raise RuntimeError(f"fetch failed: {url}: {last}")
+
+
+def on_preset(img_bytes, cam):
+    """True if the frame's information bar shows the home preset."""
+    from PIL import Image, ImageChops
+    im = _gray(img_bytes)
+    if im.size != (1920, 1080):
+        return False
+    x0, x1 = cam["bar"]
+    bar = im.crop((x0, BAR_Y[0], x1, BAR_Y[1]))
+    ref = Image.open(REFS / f"{cam['id']}-bar.png").convert("L")
+    d = ImageChops.difference(bar, ref).histogram()
+    mad = sum(i * n for i, n in enumerate(d)) / max(sum(d), 1)
+    return mad <= BAR_TOL
+
+
+def _gray(b):
+    from PIL import Image  # installed in Actions; the forecast itself stays stdlib-only
+    return Image.open(io.BytesIO(b)).convert("L")
+
+
+def measure(img_bytes, roi):
+    """Brightness, contrast and edge energy inside roi (fractions of frame)."""
+    im = _gray(img_bytes)
+    w, h = im.size
+    x0, y0, x1, y1 = roi
+    box = im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
+    bw, bh = box.size
+    px = list(box.getdata())
+    n = len(px)
+    mean = sum(px) / n
+    std = (sum((p - mean) ** 2 for p in px) / n) ** 0.5
+    e = cnt = 0
+    for y in range(bh):
+        row = px[y * bw:(y + 1) * bw]
+        for x in range(bw - 1):
+            e += abs(row[x + 1] - row[x])
+            cnt += 1
+        if y + 1 < bh:
+            nxt = px[(y + 1) * bw:(y + 2) * bw]
+            for x in range(bw):
+                e += abs(nxt[x] - row[x])
+                cnt += 1
+    return {"brightness": round(mean, 1), "contrast": round(std, 1),
+            "edges": round(e / max(cnt, 1), 3)}
+
+
+def judge(img_bytes, cam):
+    """(verdict or None, ratio or None, note)."""
+    t, s = measure(img_bytes, cam["roi"]), measure(img_bytes, cam["sky"])
+    if s["brightness"] < MIN_SKY_BRIGHTNESS:
+        return None, None, f"too dark (sky {s['brightness']})"
+    r = (t["edges"] - s["edges"]) / cam["ref"]
+    v = "clear" if r >= PARTIAL_AT else "partial" if r >= SOCKED_AT else "socked"
+    return v, round(r, 2), f"target {t['edges']}, sky {s['edges']}"
+
+
+def combine(shots):
+    """In-cloud sensor can force socked; otherwise the target cameras decide
+    (median, ties go foggier)."""
+    if any(s.get("role") == "in_cloud" and s.get("verdict") == "socked" for s in shots):
+        return "socked"
+    order = ["clear", "partial", "socked"]
+    vs = sorted(order.index(s["verdict"]) for s in shots
+                if s.get("role") == "target" and s.get("verdict"))
+    return order[vs[len(vs) // 2]] if vs else None
+
+
+def capture(day, pos, vt, now):
+    """Returns an outcome dict when this position is settled (scored, or its
+    window closed), else None so a later run tries again."""
+    if now < vt - CAPTURE_EARLY or now > vt + CAPTURE_LATE + timedelta(minutes=20):
+        return None  # not yet, or long gone: a frame from now would describe the wrong moment
+    closing = now > vt + CAPTURE_LATE
+    cams = CAMS.get(pos, [])
+    if not cams:
+        return None
+    shots, frames = [], {}
+    for cam in cams:
+        rec = {"cam": cam["id"], "role": cam["role"], "credit": CREDIT}
+        try:
+            b = frames.get(cam["id"]) or _get(AC_FRAME.format(id=cam["id"]))
+            frames[cam["id"]] = b
+            if not on_preset(b, cam):
+                rec["note"] = f"camera not on its home view ({cam['preset']})"
+            else:
+                rec["verdict"], rec["ratio"], rec["note"] = judge(b, cam)
+        except Exception as e:
+            rec["note"] = f"error: {str(e)[:150]}"
+        shots.append(rec)
+    v = combine(shots)
+    if v is None and not closing:
+        return None  # dark, moved or down: try the next run
+    for cid, b in frames.items():
+        EVID.mkdir(exist_ok=True)
+        f = EVID / f"{day}-{pos}-{cid}.jpg"
+        f.write_bytes(b)
+        for rec in shots:
+            if rec["cam"] == cid:
+                rec["frame"] = str(f.relative_to(ROOT))
+    return {"verdict": v, "grabbed_utc": now.isoformat(),
+            "offset_min": round((now - vt).total_seconds() / 60), "shots": shots}
+
+
+def calibrate():
+    """Grab every configured camera now, print what the scorer would say, and
+    keep the frames in evidence/calibration for a look."""
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%MZ")
+    out = EVID / "calibration"
+    out.mkdir(parents=True, exist_ok=True)
+    for pos, cams in CAMS.items():
+        for cam in cams:
+            b = _get(AC_FRAME.format(id=cam["id"]))
+            (out / f"{stamp}-{cam['id']}.jpg").write_bytes(b)
+            print(pos, cam["id"], cam["role"],
+                  "on home view" if on_preset(b, cam) else "OFF home view", judge(b, cam))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--calibrate", action="store_true")
+    if ap.parse_args().calibrate:
+        calibrate()

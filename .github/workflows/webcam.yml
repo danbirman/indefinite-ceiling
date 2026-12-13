@@ -1,0 +1,38 @@
+name: webcam
+on:
+  schedule:
+    # 7am Pacific is 15:00 UTC in winter, 14:00 in summer.
+    - cron: "*/10 14-15 * * *"
+    # Sunset in SF falls between 00:50 and 03:40 UTC across the year.
+    - cron: "*/10 0-4 * * *"
+  workflow_dispatch:
+    inputs:
+      calibrate:
+        description: grab every camera now and commit the frames to evidence/calibration
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: forecast
+jobs:
+  grab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Calibrate
+        if: ${{ inputs.calibrate }}
+        run: python -m forecast.webcam --calibrate
+      - name: Grab frames due now
+        if: ${{ !inputs.calibrate }}
+        run: python -m forecast.run --webcam
+      - name: Commit
+        run: |
+          git config user.name "fog-forecast-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A outcomes docs evidence 2>/dev/null || true
+          git diff --cached --quiet || { git commit -m "webcam $(TZ=America/Los_Angeles date +%F' '%H:%M) PT" && git pull --rebase && git push; }

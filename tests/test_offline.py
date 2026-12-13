@@ -40,3 +40,39 @@ def test_all():
     print("ok", f, p)
 
 test_all()
+
+
+def test_webcam():
+    import io
+    from PIL import Image, ImageDraw, ImageFilter
+    from forecast import webcam
+    def frame(fog, light=150):
+        im = Image.new("L", (200, 120), light)
+        d = ImageDraw.Draw(im)
+        for x in (90, 100, 110):
+            d.line((x, 10, x, 110), fill=max(0, light - 110), width=2)  # a tower
+        if fog:
+            im = Image.blend(im.filter(ImageFilter.GaussianBlur(6)), Image.new("L", im.size, 200), fog)
+        b = io.BytesIO(); im.save(b, "JPEG"); return b.getvalue()
+    cam = {"roi": (0.35, 0.0, 0.65, 0.5), "sky": (0.0, 0.0, 0.2, 0.5), "ref": None}
+    t, s = webcam.measure(frame(0), cam["roi"]), webcam.measure(frame(0), cam["sky"])
+    cam["ref"] = t["edges"] - s["edges"]
+    assert webcam.judge(frame(0), cam)[0] == "clear"
+    assert webcam.judge(frame(0.95), cam)[0] == "socked"
+    assert webcam.judge(frame(0, light=20), cam)[0] is None
+    T, C = "target", "in_cloud"
+    assert webcam.combine([{"role": T, "verdict": "clear"}, {"role": C, "verdict": "socked"}]) == "socked"
+    assert webcam.combine([{"role": T, "verdict": "clear"}, {"role": C, "verdict": "clear"}]) == "clear"
+    assert webcam.combine([{"role": T, "verdict": "clear"}, {"role": T, "verdict": "socked"}]) == "socked"
+    assert webcam.combine([{"role": C, "verdict": "partial"}]) is None
+    ref = (pathlib.Path(webcam.REFS) / "sutrotower-cam02-clear.jpg").read_bytes()
+    s2 = webcam.CAMS["eaglespoint"][0]
+    assert webcam.on_preset(ref, s2)
+    assert webcam.judge(ref, s2)[0] == "clear"
+    nk = webcam.CAMS["grandview"][0]
+    assert not webcam.on_preset(ref, nk)  # another camera's bar
+    assert not webcam.on_preset(frame(0), s2)  # wrong size
+    from datetime import timedelta
+    vt = datetime(2026, 12, 13, 15, 0, tzinfo=timezone.utc)
+    assert webcam.capture("x", "grandview", vt, vt - timedelta(minutes=30)) is None
+    assert webcam.capture("x", "grandview", vt, vt + timedelta(hours=12)) is None

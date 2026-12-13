@@ -5,7 +5,7 @@ import json
 import pathlib
 from datetime import datetime, timedelta, timezone
 
-from . import data
+from . import data, webcam
 from .rule import PT, POSITIONS, RULE_VERSION, airport_truth, features, predict, verify_time
 from .page import build_page
 
@@ -66,12 +66,43 @@ def score_pending(now):
             print(f"scored {o.name}")
 
 
+def score_webcams(now):
+    """Grab webcam frames for any position whose verify time is now. Runs
+    every few minutes around 7am and sunset; each position is captured once."""
+    OUT.mkdir(exist_ok=True)
+    for day in {(now - timedelta(hours=12)).astimezone(PT).date(), now.astimezone(PT).date()}:
+        p = PRED / f"{day.isoformat()}.json"
+        if not p.exists():
+            continue
+        rec = json.loads(p.read_text())
+        o = OUT / p.name
+        done = json.loads(o.read_text()) if o.exists() else {"date": rec["date"], "airport_proxy": {}}
+        done.setdefault("webcam", {})
+        changed = False
+        for pos, pr in rec["predictions"].items():
+            if pos in done["webcam"]:
+                continue
+            res = webcam.capture(rec["date"], pos, datetime.fromisoformat(pr["verify_utc"]), now)
+            if res:
+                done["webcam"][pos] = res
+                changed = True
+                print(f"webcam {rec['date']} {pos}: {res['verdict']}")
+        if changed:
+            o.write_text(json.dumps(done, indent=2) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry", action="store_true",
                     help="print a prediction for right now; write nothing")
+    ap.add_argument("--webcam", action="store_true",
+                    help="only grab webcam frames due now, then rebuild the ledger")
     a = ap.parse_args()
     now = datetime.now(timezone.utc)
+    if a.webcam:
+        score_webcams(now)
+        build_page(ROOT)
+        return
     if a.dry:
         issue(now, dry=True)
         return
