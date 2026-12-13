@@ -25,7 +25,9 @@ POSITIONS = {
         "question": "Is the Golden Gate Bridge's south tower hidden from Eagle's Point at sunset?",
         "lat": 37.787, "lon": -122.491,
         "verify": "sunset",
-        "threshold": 3,
+        # 4, not 3: set from the Nov 2023 to Dec 2026 backtest before the
+        # first live prediction. Evening fog is a 12 hour forecast.
+        "threshold": 4,
     },
 }
 

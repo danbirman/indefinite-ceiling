@@ -9,6 +9,11 @@ on:
     # Evening run scores the Eagle's Point prediction after sunset.
     - cron: "30 4 * * *"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: print a prediction for right now and commit nothing
+        type: boolean
+        default: true
 permissions:
   contents: write
 concurrency: forecast
@@ -22,9 +27,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install opentimestamps-client
+      - name: Dry run
+        if: ${{ inputs.dry_run }}
+        run: python -m forecast.run --dry
       - name: Issue, score, rebuild ledger
+        if: ${{ !inputs.dry_run }}
         run: python -m forecast.run
       - name: Timestamp new predictions, upgrade older stamps
+        if: ${{ !inputs.dry_run }}
         run: |
           for f in predictions/*.json; do
             [ -f "$f.ots" ] || ots stamp "$f" || echo "stamp failed for $f"
@@ -34,6 +44,7 @@ jobs:
           done
           find predictions -name '*.bak' -delete
       - name: Commit
+        if: ${{ !inputs.dry_run }}
         run: |
           git config user.name "fog-forecast-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

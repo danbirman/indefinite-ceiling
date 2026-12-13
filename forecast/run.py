@@ -14,13 +14,13 @@ PRED = ROOT / "predictions"
 OUT = ROOT / "outcomes"
 
 
-def issue(now):
+def issue(now, dry=False):
     day = now.astimezone(PT).date()
     path = PRED / f"{day.isoformat()}.json"
-    if path.exists():
+    if path.exists() and not dry:
         print(f"{path.name} already issued; predictions are never rewritten")
         return None
-    if now.astimezone(PT).hour >= 7:
+    if now.astimezone(PT).hour >= 7 and not dry:
         print("past 7am Pacific; too late to issue an honest dawn prediction")
         return None
     metars = data.fetch_metars(now - timedelta(hours=6), now + timedelta(hours=1))
@@ -36,6 +36,9 @@ def issue(now):
             "verify_utc": verify_time(day, pos).isoformat(),
             **predict(f, pos),
         }
+    if dry:
+        print(json.dumps(rec, indent=2))
+        return None
     PRED.mkdir(exist_ok=True)
     path.write_text(json.dumps(rec, indent=2) + "\n")
     print(f"issued {path.name}")
@@ -65,9 +68,13 @@ def score_pending(now):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--now", help="override clock (UTC ISO), for testing")
+    ap.add_argument("--dry", action="store_true",
+                    help="print a prediction for right now; write nothing")
     a = ap.parse_args()
-    now = datetime.fromisoformat(a.now) if a.now else datetime.now(timezone.utc)
+    now = datetime.now(timezone.utc)
+    if a.dry:
+        issue(now, dry=True)
+        return
     issue(now)
     score_pending(now)
     build_page(ROOT)

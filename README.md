@@ -6,7 +6,7 @@ Every morning at 4:15am Pacific, GitHub Actions reads public weather data and co
 - Grand View Park, dawn: is the top of Sutro Tower hidden at 7am?
 - Eagle's Point, evening: is the Golden Gate Bridge's south tower hidden at sunset?
 
-**Rule v1** (in `forecast/rule.py`): +2 for a ceiling at or below 2,000 ft at Half Moon Bay or SFO at issue time, +1 for an onshore SFO minus Sacramento pressure gradient of +1.0 mb or more, -2 for offshore at -1.5 mb or less, +1 for an Oakland balloon inversion based at or below 900 m and at least 2 C strong, +1 for SFO within 3 F of saturation. Fog at 2 points for Grand View, 3 for Eagle's Point.
+**Rule v1** (in `forecast/rule.py`): +2 for a ceiling at or below 2,000 ft at Half Moon Bay or SFO at issue time, +1 for an onshore SFO minus Sacramento pressure gradient of +1.0 mb or more, -2 for offshore at -1.5 mb or less, +1 for an Oakland balloon inversion based at or below 900 m and at least 2 C strong, +1 for SFO within 3 F of saturation. Fog at 2 points for Grand View, 4 for Eagle's Point.
 
 **Why it can't be edited after the fact**
 1. `predictions/DATE.json` is written once; the job refuses to rewrite it or to issue after 7am.
