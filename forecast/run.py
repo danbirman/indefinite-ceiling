@@ -82,7 +82,7 @@ def score_webcams(now):
         for pos, pr in rec["predictions"].items():
             if pos in done["webcam"]:
                 continue
-            res = webcam.capture(rec["date"], pos, datetime.fromisoformat(pr["verify_utc"]), now, done)
+            res = webcam.capture(rec["date"], pos, datetime.fromisoformat(pr["verify_utc"]), now)
             if res:
                 done["webcam"][pos] = res
                 changed = True

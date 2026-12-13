@@ -8,11 +8,15 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python probe/probe.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - run: python probe/probe.py | tee probe/live.txt
       - run: |
           git config user.name "fog-forecast-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add probe/out probe/out2 && git commit -m "camera survey $(date -u +%FT%H%MZ)" && git push
+          git add probe evidence && git commit -m "webcam live check $(date -u +%FT%H%MZ)" && git push

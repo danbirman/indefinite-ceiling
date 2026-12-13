@@ -4,7 +4,7 @@ on:
     # 7am Pacific is 15:00 UTC in winter, 14:00 in summer.
     - cron: "*/10 14-15 * * *"
     # Sunset in SF falls between 00:50 and 03:40 UTC across the year.
-    - cron: "*/10 0-3 * * *"
+    - cron: "*/10 0-4 * * *"
   workflow_dispatch:
     inputs:
       calibrate:
