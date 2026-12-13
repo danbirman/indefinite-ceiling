@@ -18,8 +18,7 @@ def _load(root):
         rec = json.loads(p.read_text())
         o = root / "outcomes" / p.name
         oj = json.loads(o.read_text()) if o.exists() else {}
-        out = oj.get("airport_proxy", {})
-        cams = oj.get("webcam", {})
+        out, cams = oj.get("airport_proxy", {}), oj.get("webcam", {})
         for pos, pr in rec["predictions"].items():
             rows.append({
                 "date": rec["date"], "pos": pos, "rule": rec.get("rule", ""),
@@ -41,60 +40,153 @@ def _tally(rows, key):
             continue
         n += 1
         hit += r["pr"]["fog"] == truth
-    return f"{hit} of {n}" if n else "nothing scored yet"
+    return (hit, n)
+
+
+POS_SHORT = {"grandview": "Grand View Park", "eaglespoint": "Eagle's Point"}
+POS_WHEN = {"grandview": "dawn", "eaglespoint": "sunset"}
+
+
+def _verdict(r):
+    if r["photo"] is not None:
+        return ("right" if r["pr"]["fog"] == (r["photo"] != "clear") else "wrong"), "photograph"
+    if r["cam"] is not None:
+        return ("right" if r["pr"]["fog"] == (r["cam"] != "clear") else "wrong"), "webcam"
+    if r["proxy"] is not None:
+        return ("right" if r["pr"]["fog"] == r["proxy"] else "wrong"), "airport"
+    return None, None
+
+
+def _day(d):
+    return datetime.fromisoformat(d).strftime("%a %-d %b %Y")
 
 
 def build_page(root):
+    import os
     rows = _load(root)
     e = html.escape
+    repo = os.environ.get("GITHUB_REPOSITORY", "danbirman/indefinite-ceiling")
+    gh = f"https://github.com/{repo}"
+
+    # latest day, shown large
+    latest = ""
+    if rows:
+        d = rows[0]["date"]
+        today = [r for r in rows if r["date"] == d]
+        issued = datetime.fromisoformat(today[0]["issued"]).astimezone(PT).strftime("%-I:%M %p").lower()
+        cells = "".join(
+            f'<div class="call"><p class="where">{e(POS_SHORT[r["pos"]])}, {POS_WHEN[r["pos"]]}</p>'
+            f'<p class="word">{"Fog" if r["pr"]["fog"] else "Clear"}</p>'
+            f'<p class="q">{e(POSITIONS[r["pos"]]["question"])}</p></div>' for r in today)
+        latest = (f'<section class="latest" aria-labelledby="latest-h">'
+                  f'<h2 id="latest-h">{_day(d)}<span>Issued {issued} Pacific</span></h2>'
+                  f'<div class="calls">{cells}</div></section>')
+    else:
+        latest = ('<section class="latest"><h2>No forecast yet<span>The first one issues at 4:15 am Pacific on Mon 14 Dec 2026</span></h2></section>')
+
+    # ledger
     trs = []
+    prev = None
     for r in rows:
         pr = r["pr"]
-        issued = datetime.fromisoformat(r["issued"]).astimezone(PT).strftime("%-I:%M %p")
-        proxy = {True: "fog", False: "clear", None: "pending"}[r["proxy"]]
-        photo = r["photo"] or "pending"
-        verdict = ""
-        cam = r["cam"] or "pending"
-        if r["photo"] is not None:
-            verdict = "right" if pr["fog"] == (r["photo"] != "clear") else "WRONG"
-        elif r["cam"] is not None:
-            verdict = "right" if pr["fog"] == (r["cam"] != "clear") else "WRONG"
-        elif r["proxy"] is not None:
-            verdict = "right" if pr["fog"] == r["proxy"] else "wrong"
-        proof = (f'<a href="https://github.com/{{REPO}}/blob/main/predictions/{r["date"]}.json.ots">ots</a>'
-                 if r["stamped"] else "")
+        first = r["date"] != prev
+        prev = r["date"]
+        v, by = _verdict(r)
+        obs = r["photo"] or r["cam"] or ({True: "fog", False: "clear", None: ""}[r["proxy"]])
+        obs_note = by or ""
+        proof = f'<a href="{gh}/blob/main/predictions/{r["date"]}.json">record</a>'
+        if r["stamped"]:
+            proof += f' <a href="{gh}/blob/main/predictions/{r["date"]}.json.ots">stamp</a>'
         trs.append(
-            f'<tr class="{"fog" if pr["fog"] else "clear"}">'
-            f'<td>{e(r["date"])}</td><td>{e(POSITIONS[r["pos"]]["name"])}</td>'
-            f'<td><b>{"FOG" if pr["fog"] else "CLEAR"}</b></td>'
-            f'<td>{pr["points"]}/{pr["threshold"]}</td>'
-            f'<td class="why">{e("; ".join(pr["reasons"]))}</td>'
-            f'<td>{issued}</td><td>{proxy}</td><td>{e(cam)}</td><td>{e(photo)}</td>'
-            f'<td class="v-{verdict.lower()}">{verdict}</td>'
-            f'<td><a href="https://github.com/{{REPO}}/commits/main/predictions/{r["date"]}.json">history</a> {proof}</td></tr>')
-    qs = "".join(f"<li><b>{e(p['name'])}.</b> {e(p['question'])}</li>" for p in POSITIONS.values())
+            f'<tr class="{v or "open"}{" first" if first else ""}">'
+            f'<td class="date{"" if first else " same"}" data-l="Date">{_day(r["date"])}</td>'
+            f'<td data-l="Position">{e(POS_SHORT[r["pos"]])}</td>'
+            f'<td class="fc" data-l="Forecast"><span class="w">{"fog" if pr["fog"] else "clear"}</span>'
+            f'<span class="pts">{pr["points"]} pts, fog at {pr["threshold"]}</span></td>'
+            f'<td data-l="Observed">{e(obs) or "<span class=dim>pending</span>"}'
+            f'{f"<span class=pts>{obs_note}</span>" if obs_note else ""}</td>'
+            f'<td class="v" data-l="Verdict">{"<strong>wrong</strong>" if v == "wrong" else (v or "")}</td>'
+            f'<td class="why" data-l="Reasoning">{e("; ".join(pr["reasons"]))}</td>'
+            f'<td class="proof" data-l="Proof">{proof}</td></tr>')
+    ph, pn = _tally(rows, "photo")
+    ch, cn = _tally(rows, "cam")
+    ah, an = _tally(rows, "proxy")
+    score = (f'<p class="score"><span>{ph}</span> right of {pn} judged by photograph. '
+             f'<span>{ch}</span> of {cn} by webcam. '
+             f'<span>{ah}</span> of {an} by airport report.</p>' if rows else "")
+    table = ""
+    if rows:
+        table = f"""<section aria-labelledby="ledger-h"><h2 id="ledger-h" class="label">Ledger</h2>{score}
+<table><thead><tr><th scope="col">Date</th><th scope="col">Position</th><th scope="col">Forecast</th><th scope="col">Observed</th><th scope="col">Verdict</th><th scope="col">Reasoning</th><th scope="col">Proof</th></tr></thead>
+<tbody>{''.join(trs)}</tbody></table></section>"""
+
     doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Indefinite Ceiling: forecast ledger</title>
+<title>Indefinite Ceiling</title>
+<meta name="description" content="A daily fog forecast for two fixed positions in San Francisco, published before dawn and scored against photographs.">
+<meta property="og:title" content="Indefinite Ceiling">
+<meta property="og:description" content="A daily fog forecast, published before dawn, scored against photographs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23e9e7e1'/%3E%3Crect y='6' width='16' height='4' fill='%23a8a59c'/%3E%3C/svg%3E">
 <style>
-body{{font:15px/1.5 ui-monospace,Menlo,monospace;margin:2rem auto;max-width:1100px;padding:0 1rem;color:#222;background:#f4f3ef}}
-h1{{font-weight:400;letter-spacing:.04em}} table{{border-collapse:collapse;width:100%;font-size:13px}}
-td,th{{text-align:left;padding:.35rem .5rem;border-bottom:1px solid #d8d6cf;vertical-align:top}}
-th{{font-weight:400;color:#777}} tr.fog td:nth-child(3){{color:#556}} .why{{color:#666;max-width:320px}}
-.v-wrong{{color:#a33;font-weight:700}} a{{color:#557}} .meta{{color:#777}}
+:root{{--bg:#eeece6;--ink:#1d1d1b;--mid:#55534d;--rule:#cfccc3;--wrong:#8c2a1c;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}}
+@media (prefers-color-scheme:dark){{:root{{--bg:#151514;--ink:#e6e3dc;--mid:#a29f97;--rule:#34332f;--wrong:#e0806e}}}}
+*{{box-sizing:border-box}}
+html{{background:var(--bg);color:var(--ink)}}
+body{{margin:0 auto;max-width:72rem;padding:clamp(1.5rem,5vw,4.5rem) clamp(1.25rem,4vw,3rem) 4rem;font:1.0625rem/1.55 var(--serif);font-variant-numeric:oldstyle-nums}}
+a{{color:inherit;text-decoration-thickness:1px;text-underline-offset:.18em;text-decoration-color:var(--mid)}}
+a:hover{{text-decoration-color:var(--ink)}} a:focus-visible{{outline:2px solid var(--ink);outline-offset:2px}}
+header{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,26rem);gap:1rem 3rem;align-items:end;border-bottom:1px solid var(--ink);padding-bottom:1.5rem}}
+h1{{font-weight:400;font-size:clamp(2rem,5vw,3.25rem);line-height:1;letter-spacing:-.01em;margin:0}}
+.intro{{margin:0;color:var(--mid);max-width:34em}}
+h2{{font-weight:400}}
+.label{{font:.75rem/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--mid);margin:0 0 1rem}}
+.latest{{padding:2.5rem 0 3rem;border-bottom:1px solid var(--rule)}}
+.latest h2{{font-size:1.125rem;margin:0 0 1.75rem;display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:baseline}}
+.latest h2 span{{font:.8125rem var(--mono);color:var(--mid)}}
+.calls{{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:2rem 3rem}}
+.call p{{margin:0}} .where{{font:.75rem var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--mid)}}
+.word{{font-size:clamp(3.5rem,11vw,6.5rem);line-height:1;letter-spacing:-.03em;margin:.4rem 0 .75rem!important}}
+.q{{color:var(--mid);max-width:24em;font-size:.9375rem}}
+section+section{{margin-top:3rem}}
+.score{{margin:0 0 1.5rem;color:var(--mid)}} .score span{{color:var(--ink);font-variant-numeric:lining-nums tabular-nums}}
+table{{width:100%;border-collapse:collapse;font:.8125rem/1.45 var(--mono);font-variant-numeric:tabular-nums}}
+th{{text-align:left;font-weight:400;color:var(--mid);text-transform:uppercase;letter-spacing:.1em;font-size:.6875rem;padding:0 1rem .6rem 0;border-bottom:1px solid var(--ink)}}
+td{{padding:.7rem 1rem .7rem 0;border-bottom:1px solid var(--rule);vertical-align:top}}
+.date{{white-space:nowrap}} .pts{{display:block;color:var(--mid);font-size:.6875rem}}
+.fc .w{{text-transform:uppercase;letter-spacing:.06em}} tbody{{border-bottom:1px solid var(--rule)}}
+.why{{color:var(--mid);max-width:22rem}} .proof{{white-space:nowrap}} .dim{{color:var(--mid)}}
+tr.wrong .v,tr.wrong .w{{color:var(--wrong)}} tr.wrong .w{{text-decoration:line-through;text-decoration-thickness:1px}}
+tr:not(.first) td{{border-top:0}} .same{{color:transparent}} tbody tr.first td{{border-top:1px solid var(--rule)}} td{{border-bottom:0}}
+.method{{margin-top:4rem;padding-top:1.5rem;border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.5rem 3rem;font-size:.875rem;color:var(--mid)}}
+.method p{{margin:0}} .method h2{{color:var(--ink)}}
+@media (max-width:46rem){{
+ header{{grid-template-columns:1fr}}
+ thead{{position:absolute;left:-9999px}}
+ table,tbody,tr,td{{display:block}}
+ tr{{display:grid;grid-template-columns:1fr 1fr;gap:.35rem 1rem;padding:1rem 0;border-bottom:1px solid var(--rule)}}
+ td{{border:0;padding:0}}
+ td::before{{content:attr(data-l);display:block;font-size:.625rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mid)}}
+ td:empty{{display:none}} .same{{display:none}} tbody tr.first td{{border-top:0}}
+ .date,.why{{grid-column:1/-1}} .date::before{{display:none}} .date{{font-size:.875rem}}
+}}
 </style></head><body>
-<h1>INDEFINITE CEILING</h1>
-<p>Each morning before dawn, a script reads public weather data and commits a yes or no fog forecast for two fixed camera positions in San Francisco. Predictions are never edited. Each one is stamped with OpenTimestamps and kept in git history, so its time of issue can be checked by anyone. The photograph decides; on days without one, a public webcam pointed at the same landmark does.</p>
-<ul>{qs}</ul>
-<p class="meta">Score against photographs: {_tally(rows, "photo")}. Against webcams, checked automatically at 7am and sunset: {_tally(rows, "cam")}. Against airport reports (Half Moon Bay and SFO, a stand-in until photos are scored): {_tally(rows, "proxy")}.</p>
-<table><tr><th>date</th><th>position</th><th>forecast</th><th>points</th><th>why</th><th>issued</th><th>airports</th><th>webcam</th><th>photo</th><th>verdict</th><th>proof</th></tr>
-{''.join(trs) or '<tr><td colspan="11">No predictions yet.</td></tr>'}
-</table>
-<p class="meta">Rule v1: +2 if Half Moon Bay or SFO reports a ceiling at or below 2,000 ft at issue time; +1 if SFO minus Sacramento sea level pressure is +1.0 mb or more (onshore); -2 if it is -1.5 mb or less (offshore); +1 if the last Oakland balloon shows an inversion based at or below 900 m and at least 2 C strong; +1 if SFO's temperature is within 3 F of its dewpoint. Fog if the points reach the threshold: 2 for Grand View, 4 for Eagle's Point. Data: NOAA via the Iowa Environmental Mesonet.</p>
+<header>
+<h1>Indefinite Ceiling</h1>
+<p class="intro">Each morning before dawn, a script reads public weather data and commits a yes or no fog forecast for two fixed camera positions in San Francisco. The forecast is never edited. A photograph taken from the same spot decides whether it was right.</p>
+</header>
+<main>
+{latest}
+{table}
+</main>
+<footer class="method">
+<div><h2 class="label">Rule v1</h2><p>Two points if Half Moon Bay or SFO reports a ceiling at or below 2,000 ft at issue time. One point if pressure at SFO is at least 1.0 mb above Sacramento (onshore flow). Minus two if it is 1.5 mb or more below. One point for an inversion based at or below 900 m and at least 2&#8239;&deg;C strong on the last Oakland balloon. One point if SFO is within 3&#8239;&deg;F of saturation. Fog at 2 points for Grand View Park and 4 for Eagle's Point.</p></div>
+<div><h2 class="label">Proof</h2><p>Each forecast is a file committed once at about 4:15 am Pacific, kept in <a href="{gh}/commits/main/predictions">git history</a> and stamped with <a href="https://opentimestamps.org">OpenTimestamps</a>, which anchors it to the Bitcoin chain within hours. Anyone can check when it was written.</p></div>
+<div><h2 class="label">Scoring</h2><p>Photographs are judged clear, partial or socked in. Partial and socked in count as fog. On days without a photograph, a public wildfire camera judges at 7 am and at sunset: Nichol Knob's view of Sutro Tower, and the camera at Sutro's base looking at the Golden Gate (images: ALERTCalifornia | UC San Diego). Failing that, airport reports from Half Moon Bay and SFO stand in. Data: NOAA, through the <a href="https://mesonet.agron.iastate.edu">Iowa Environmental Mesonet</a>. Source on <a href="{gh}">GitHub</a>.</p></div>
+</footer>
 </body></html>
 """
     (root / "docs").mkdir(exist_ok=True)
-    import os
-    doc = doc.replace("{REPO}", os.environ.get("GITHUB_REPOSITORY", "danbirman/indefinite-ceiling"))
     (root / "docs" / "index.html").write_text(doc)

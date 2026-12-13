@@ -36,7 +36,7 @@ def test_all():
     (root/"photos.csv").write_text("date,position,verdict\n2026-12-13,grandview,socked\n")
     page.build_page(root)
     h = (root/"docs"/"index.html").read_text()
-    assert "FOG" in h and "1 of 1" in h and "{REPO}" not in h
+    assert "Fog" in h and "1</span> right of 1" in h
     print("ok", f, p)
 
 test_all()
