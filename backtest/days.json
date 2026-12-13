@@ -973,7 +973,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -1001,7 +1001,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -1169,7 +1169,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -1673,7 +1673,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -2205,7 +2205,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -2261,7 +2261,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -2317,7 +2317,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -2345,7 +2345,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -2597,7 +2597,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -2959,7 +2959,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -3575,7 +3575,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -3855,7 +3855,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -3911,7 +3911,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -3995,7 +3995,7 @@
    "persist": false
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": false
@@ -4079,7 +4079,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -4275,7 +4275,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -4331,7 +4331,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -4807,7 +4807,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -4835,7 +4835,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -4947,7 +4947,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -5003,7 +5003,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -5171,7 +5171,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -5283,7 +5283,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -5395,7 +5395,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -5703,7 +5703,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -5815,7 +5815,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -5843,7 +5843,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -6039,7 +6039,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -6347,7 +6347,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -6375,7 +6375,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -6570,7 +6570,7 @@
    "persist": false
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": false
@@ -6708,7 +6708,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -6764,7 +6764,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -7015,7 +7015,7 @@
    "persist": false
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": false
@@ -7351,7 +7351,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -7855,7 +7855,7 @@
    "persist": false
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": false
@@ -8107,7 +8107,7 @@
    "persist": false
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": false
@@ -8219,7 +8219,7 @@
    "persist": false
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": false
@@ -8331,7 +8331,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -8359,7 +8359,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -8443,7 +8443,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -9311,7 +9311,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -9731,7 +9731,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -9955,7 +9955,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -10123,7 +10123,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -10207,7 +10207,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -10263,7 +10263,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -10291,7 +10291,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -10375,7 +10375,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -10543,7 +10543,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -10571,7 +10571,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -10627,7 +10627,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -11243,7 +11243,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -11411,7 +11411,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -11551,7 +11551,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -11691,7 +11691,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -11718,7 +11718,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -11830,7 +11830,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -12054,7 +12054,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -12110,7 +12110,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -12418,7 +12418,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -12726,7 +12726,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -12810,7 +12810,7 @@
    "persist": false
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": false
@@ -12838,7 +12838,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -12894,7 +12894,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -12922,7 +12922,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -13285,7 +13285,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -13789,7 +13789,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -14069,7 +14069,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -14321,7 +14321,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -14461,7 +14461,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -14629,7 +14629,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -14657,7 +14657,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -14685,7 +14685,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -14740,7 +14740,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -14768,7 +14768,7 @@
    "persist": false
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": false
@@ -14824,7 +14824,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -14852,7 +14852,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -14964,7 +14964,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -15104,7 +15104,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -15244,7 +15244,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -15664,7 +15664,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -15692,7 +15692,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -15720,7 +15720,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -15804,7 +15804,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -16028,7 +16028,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -16056,7 +16056,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -17204,7 +17204,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -17652,7 +17652,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -17960,7 +17960,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -18828,7 +18828,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -18884,7 +18884,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -18940,7 +18940,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -18996,7 +18996,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -19024,7 +19024,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -19080,7 +19080,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -19136,7 +19136,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -19192,7 +19192,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -19304,7 +19304,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -19556,7 +19556,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -19640,7 +19640,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -19668,7 +19668,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -20116,7 +20116,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -20312,7 +20312,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -20424,7 +20424,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -20508,7 +20508,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -20564,7 +20564,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -20844,7 +20844,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -21096,7 +21096,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -21152,7 +21152,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -21796,7 +21796,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -21824,7 +21824,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -21852,7 +21852,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -21880,7 +21880,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -21908,7 +21908,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -21936,7 +21936,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -22608,7 +22608,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -22804,7 +22804,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -22944,7 +22944,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -23672,7 +23672,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -23728,7 +23728,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -23840,7 +23840,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -23868,7 +23868,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -23896,7 +23896,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -24092,7 +24092,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -24120,7 +24120,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -24400,7 +24400,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -24708,7 +24708,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -25072,7 +25072,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -25100,7 +25100,7 @@
    "persist": false
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": false
@@ -25128,7 +25128,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -25268,7 +25268,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -25352,7 +25352,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -25492,7 +25492,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -25716,7 +25716,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -25772,7 +25772,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -26332,7 +26332,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -26360,7 +26360,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -27116,7 +27116,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -27172,7 +27172,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -27200,7 +27200,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -27592,7 +27592,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -27900,7 +27900,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -28376,7 +28376,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -28404,7 +28404,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -28768,7 +28768,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -28880,7 +28880,7 @@
    "persist": false
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": false
@@ -28964,7 +28964,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -29076,7 +29076,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -29104,7 +29104,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -29132,7 +29132,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -29160,7 +29160,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -29300,7 +29300,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -29636,7 +29636,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -29720,7 +29720,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": true,
    "persist": true
@@ -29888,7 +29888,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -30112,7 +30112,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -30924,7 +30924,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -30980,7 +30980,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true
@@ -31540,7 +31540,7 @@
    "persist": true
   },
   "eaglespoint": {
-   "fog": true,
+   "fog": false,
    "points": 3,
    "truth": false,
    "persist": true

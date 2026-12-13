@@ -25,9 +25,9 @@ Truth is the airport proxy (ceiling at or below 1,800 ft or visibility 1 mile or
 
 | slice | days | fog days | rule acc | rule hit rate | rule false alarm | rule CSI | persistence acc | persistence CSI | always clear acc |
 |---|---|---|---|---|---|---|---|---|---|
-| all | 1138 | 411 | 0.705 | 0.749 | 0.431 | 0.478 | 0.671 | 0.462 | 0.639 |
-| winter (Nov to Apr) | 586 | 107 | 0.732 | 0.411 | 0.681 | 0.219 | 0.669 | 0.215 | 0.817 |
-| summer (May to Oct) | 552 | 304 | 0.676 | 0.868 | 0.345 | 0.596 | 0.674 | 0.598 | 0.449 |
+| all | 1138 | 411 | 0.731 | 0.591 | 0.362 | 0.443 | 0.671 | 0.462 | 0.639 |
+| winter (Nov to Apr) | 586 | 107 | 0.79 | 0.159 | 0.66 | 0.121 | 0.669 | 0.215 | 0.817 |
+| summer (May to Oct) | 552 | 304 | 0.668 | 0.743 | 0.317 | 0.553 | 0.674 | 0.598 | 0.449 |
 
 | points | days | share foggy |
 |---|---|---|
