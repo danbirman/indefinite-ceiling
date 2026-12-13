@@ -40,3 +40,28 @@ def test_all():
     print("ok", f, p)
 
 test_all()
+
+
+def test_webcam():
+    import io
+    from PIL import Image, ImageDraw, ImageFilter
+    from forecast import webcam
+    def frame(fog):
+        im = Image.new("L", (200, 120), 150)
+        d = ImageDraw.Draw(im)
+        for x in (90, 100, 110):
+            d.line((x, 10, x, 110), fill=40, width=2)  # a tower
+        d.line((85, 30, 115, 30), fill=40, width=2)
+        if fog:
+            im = Image.blend(im.filter(ImageFilter.GaussianBlur(6)), Image.new("L", im.size, 200), fog)
+        b = io.BytesIO(); im.save(b, "JPEG"); return b.getvalue()
+    roi = (0.35, 0.0, 0.65, 0.5)
+    ref = webcam.measure(frame(0), roi)["edges"]
+    assert webcam.verdict(webcam.measure(frame(0), roi), ref)[0] == "clear"
+    assert webcam.verdict(webcam.measure(frame(0.95), roi), ref)[0] == "socked"
+    assert webcam.verdict(webcam.measure(frame(0), roi), None)[0] is None
+    dark = io.BytesIO(); Image.new("L", (50, 50), 5).save(dark, "JPEG")
+    assert webcam.verdict(webcam.measure(dark.getvalue(), roi), ref) == (None, "too dark")
+    assert webcam.combine(["clear", "socked", "partial"]) == "partial"
+    assert webcam.combine(["clear", "socked"]) == "socked"
+    assert webcam.combine([None]) is None
