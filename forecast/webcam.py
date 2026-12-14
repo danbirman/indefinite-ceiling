@@ -162,7 +162,7 @@ def capture(day, pos, vt, now):
         return None
     shots, frames = [], {}
     for cam in cams:
-        rec = {"cam": cam["id"], "role": cam["role"], "credit": CREDIT}
+        rec = {"cam": cam["id"], "role": cam["role"], "where": cam["where"], "credit": CREDIT}
         try:
             b = frames.get(cam["id"]) or _get(AC_FRAME.format(id=cam["id"]))
             frames[cam["id"]] = b
@@ -180,11 +180,31 @@ def capture(day, pos, vt, now):
         EVID.mkdir(exist_ok=True)
         f = EVID / f"{day}-{pos}-{cid}.jpg"
         f.write_bytes(b)
+        thumb = None
+        try:
+            thumb = save_thumb(b, f"{day}-{pos}-{cid}.jpg")
+        except Exception as e:
+            print("thumbnail failed", cid, e)
         for rec in shots:
             if rec["cam"] == cid:
                 rec["frame"] = str(f.relative_to(ROOT))
+                if thumb:
+                    rec["thumb"] = thumb
     return {"verdict": v, "grabbed_utc": now.isoformat(),
             "offset_min": round((now - vt).total_seconds() / 60), "shots": shots}
+
+
+def save_thumb(img_bytes, name, width=960):
+    """Whole frame, scaled down, for the ledger page (GitHub Pages serves only
+    docs/). Never cropped: the information bar and logos stay, as the
+    credit rules ask. Returns the path relative to docs/."""
+    from PIL import Image
+    im = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+    im.thumbnail((width, width))
+    d = ROOT / "docs" / "frames"
+    d.mkdir(parents=True, exist_ok=True)
+    im.save(d / name, "JPEG", quality=80, optimize=True, progressive=True)
+    return f"frames/{name}"
 
 
 def calibrate():

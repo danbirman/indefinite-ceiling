@@ -25,6 +25,7 @@ def _load(root):
                 "issued": rec["inputs"]["issued_utc"], "pr": pr,
                 "proxy": out.get(pos), "photo": photos.get((rec["date"], pos)),
                 "cam": (cams.get(pos) or {}).get("verdict"),
+                "camrec": cams.get(pos),
                 "stamped": (p.parent / (p.name + ".ots")).exists(),
             })
     return rows
@@ -55,6 +56,25 @@ def _verdict(r):
     if r["proxy"] is not None:
         return ("right" if r["pr"]["fog"] == r["proxy"] else "wrong"), "airport"
     return None, None
+
+
+def _frame(r, gh):
+    """The day's webcam frame for this row, linked to the full-size original."""
+    c = r.get("camrec") or {}
+    shots = [s for s in c.get("shots", []) if s.get("thumb")]
+    shots.sort(key=lambda s: s.get("role") != "target")
+    if not shots:
+        return ""
+    s = shots[0]
+    when = ""
+    if c.get("grabbed_utc"):
+        when = datetime.fromisoformat(c["grabbed_utc"]).astimezone(PT).strftime("%-I:%M %p").lower()
+    e = html.escape
+    alt = f'Webcam frame, {s.get("where", s["cam"])}{", " + when if when else ""}'
+    full = f'{gh}/blob/main/{s["frame"]}' if s.get("frame") else s["thumb"]
+    return (f'<a class="frame" href="{e(full)}"><img src="{e(s["thumb"])}" width="240" height="135" '
+            f'loading="lazy" alt="{e(alt)}"></a>'
+            f'<span class="pts">{e(when + ", " if when else "")}{e(s.get("credit", "ALERTCalifornia | UC San Diego"))}</span>')
 
 
 def _day(d):
@@ -104,7 +124,7 @@ def build_page(root):
             f'<td role="cell" class="fc" data-l="Forecast"><span class="w">{"fog" if pr["fog"] else "clear"}</span>'
             f'<span class="pts">{pr["points"]} pt{"" if abs(pr["points"]) == 1 else "s"}, fog at {pr["threshold"]}</span></td>'
             f'<td role="cell" class="obs" data-l="Observed">{e(obs) or "<span class=dim>pending</span>"}'
-            f'{f"<span class=pts>{obs_note}</span>" if obs_note else ""}</td>'
+            f'{f"<span class=pts>{obs_note}</span>" if obs_note else ""}{_frame(r, gh)}</td>'
             f'<td role="cell" class="v" data-l="Verdict">{"<strong>wrong</strong>" if v == "wrong" else (v or "")}</td>'
             f'<td role="cell" class="why" data-l="Reasoning">{e("; ".join(pr["reasons"]))}</td>'
             f'<td role="cell" class="proof" data-l="Proof">{proof}</td></tr>')
@@ -157,7 +177,8 @@ th{{text-align:left;font-weight:400;color:var(--mid);text-transform:uppercase;le
 td{{padding:.7rem 1rem .7rem 0;vertical-align:top}}
 .date{{white-space:nowrap}} .pts{{display:block;color:var(--mid);font-size:.6875rem}}
 .fc .w{{text-transform:uppercase;letter-spacing:.06em}} tbody{{border-bottom:1px solid var(--rule)}} .v{{color:var(--mid)}}
-.why{{color:var(--mid);max-width:22rem}} .proof{{white-space:nowrap}} .dim{{color:var(--mid)}}
+.why{{color:var(--mid);max-width:22rem}}
+.frame{{display:block;margin:.5rem 0 .25rem;width:240px;max-width:100%}} .frame img{{display:block;width:100%;height:auto;border:1px solid var(--rule)}} .proof{{white-space:nowrap}} .dim{{color:var(--mid)}}
 tr.wrong .v,tr.wrong .w{{color:var(--wrong)}} tr.wrong .w{{text-decoration:line-through;text-decoration-thickness:1px}}
 .same{{color:transparent}} tbody tr.first td{{border-top:1px solid var(--rule)}}
 .proof a+a{{margin-left:.6em}}

@@ -23,7 +23,7 @@ concurrency: forecast
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -54,3 +54,14 @@ jobs:
           git add -A predictions outcomes docs
           git diff --cached --quiet || git commit -m "forecast $(TZ=America/Los_Angeles date +%F' '%H:%M) PT"
           git push
+      # Stay up for the 7am webcam check, so one forecast run covers both.
+      - name: Grab the Grand View webcam at 7am
+        if: ${{ !inputs.dry_run }}
+        run: |
+          pip install pillow
+          python -m forecast.run --webcam --wait-hours 4
+      - name: Commit webcam result
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git add -A outcomes docs evidence 2>/dev/null || true
+          git diff --cached --quiet || { git commit -m "webcam $(TZ=America/Los_Angeles date +%F' '%H:%M) PT" && git pull --rebase && git push; }
