@@ -1,11 +1,14 @@
 name: forecast
 on:
   schedule:
-    # 12:15 UTC is 4:15am PST / 5:15am PDT, before dawn all year.
+    # 11:41 UTC is 3:41am PST / 4:41am PDT, before dawn all year.
     # Two later retries cover GitHub delays; an issued day is never rewritten.
-    - cron: "15 12 * * *"
-    - cron: "50 12 * * *"
-    - cron: "25 13 * * *"
+    # GitHub skipped all three slots on Dec 14, so there are five now.
+    - cron: "41 11 * * *"
+    - cron: "17 12 * * *"
+    - cron: "53 12 * * *"
+    - cron: "29 13 * * *"
+    - cron: "7 14 * * *"
     # Evening run scores the Eagle's Point prediction after sunset.
     - cron: "30 4 * * *"
   workflow_dispatch:
