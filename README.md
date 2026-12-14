@@ -1,6 +1,6 @@
 # Indefinite Ceiling: forecast instrument
 
-Every morning at 4:15am Pacific, GitHub Actions reads public weather data and commits a yes or no fog forecast for two fixed camera positions. Nobody touches it. The ledger page is `docs/index.html` (GitHub Pages, from `/docs` on `main`).
+Every morning before dawn (first attempt 3:41am PST), GitHub Actions reads public weather data and commits a yes or no fog forecast for two fixed camera positions. Nobody touches it. The ledger page is `docs/index.html` (GitHub Pages, from `/docs` on `main`).
 
 **Questions**
 - Grand View Park, dawn: is the top of Sutro Tower hidden at 7am?
