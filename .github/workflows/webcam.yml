@@ -1,10 +1,21 @@
 name: webcam
 on:
   schedule:
-    # 7am Pacific is 15:00 UTC in winter, 14:00 in summer.
-    - cron: "*/10 14-15 * * *"
-    # Sunset in SF falls between 00:50 and 03:40 UTC across the year.
-    - cron: "*/10 0-4 * * *"
+    # GitHub skips and delays scheduled slots, so each run waits on its own
+    # for the next window (7am, or sunset) and several slots back each other up.
+    # Morning: 5:03 to 6:41am PST.
+    - cron: "3 13 * * *"
+    - cron: "33 13 * * *"
+    - cron: "11 14 * * *"
+    - cron: "41 14 * * *"
+    # Evening: 2:07 to 4:49pm PST; sunset runs 4:50 to 8:35pm across the year.
+    - cron: "7 22 * * *"
+    - cron: "37 22 * * *"
+    - cron: "13 23 * * *"
+    - cron: "43 23 * * *"
+    - cron: "19 0 * * *"
+    - cron: "49 0 * * *"
+    - cron: "27 2 * * *"
   workflow_dispatch:
     inputs:
       calibrate:
@@ -17,7 +28,7 @@ concurrency: forecast
 jobs:
   grab:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,9 +38,9 @@ jobs:
       - name: Calibrate
         if: ${{ inputs.calibrate }}
         run: python -m forecast.webcam --calibrate
-      - name: Grab frames due now
+      - name: Wait for and grab the next webcam window
         if: ${{ !inputs.calibrate }}
-        run: python -m forecast.run --webcam
+        run: python -m forecast.run --webcam --wait-hours 4.5
       - name: Commit
         run: |
           git config user.name "fog-forecast-bot"

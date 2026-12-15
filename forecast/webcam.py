@@ -41,6 +41,7 @@ PARTIAL_AT = 0.6
 SOCKED_AT = 0.25
 MIN_SKY_BRIGHTNESS = 50  # 0-255; darker than this at the sky box: wait for light
 CAPTURE_EARLY = timedelta(minutes=5)
+LAST_SHOTS = {}  # pos -> shots from the latest attempt, for the job log
 CAPTURE_LATE = timedelta(minutes=50)  # 7am is before sunrise in winter
 
 
@@ -162,17 +163,19 @@ def capture(day, pos, vt, now):
         return None
     shots, frames = [], {}
     for cam in cams:
-        rec = {"cam": cam["id"], "role": cam["role"], "credit": CREDIT}
+        rec = {"cam": cam["id"], "role": cam["role"], "where": cam["where"], "credit": CREDIT}
         try:
             b = frames.get(cam["id"]) or _get(AC_FRAME.format(id=cam["id"]))
             frames[cam["id"]] = b
-            if not on_preset(b, cam):
+            rec["on_view"] = on_preset(b, cam)
+            if not rec["on_view"]:
                 rec["note"] = f"camera not on its home view ({cam['preset']})"
             else:
                 rec["verdict"], rec["ratio"], rec["note"] = judge(b, cam)
         except Exception as e:
             rec["note"] = f"error: {str(e)[:150]}"
         shots.append(rec)
+    LAST_SHOTS[pos] = shots
     v = combine(shots)
     if v is None and not closing:
         return None  # dark, moved or down: try the next run
@@ -180,11 +183,32 @@ def capture(day, pos, vt, now):
         EVID.mkdir(exist_ok=True)
         f = EVID / f"{day}-{pos}-{cid}.jpg"
         f.write_bytes(b)
+        thumb = None
+        if any(r["cam"] == cid and r.get("on_view") for r in shots):
+            try:
+                thumb = save_thumb(b, f"{day}-{pos}-{cid}.jpg")
+            except Exception as e:
+                print("thumbnail failed", cid, e)
         for rec in shots:
             if rec["cam"] == cid:
                 rec["frame"] = str(f.relative_to(ROOT))
+                if thumb:
+                    rec["thumb"] = thumb
     return {"verdict": v, "grabbed_utc": now.isoformat(),
             "offset_min": round((now - vt).total_seconds() / 60), "shots": shots}
+
+
+def save_thumb(img_bytes, name, width=960):
+    """Whole frame, scaled down, for the ledger page (GitHub Pages serves only
+    docs/). Never cropped: the information bar and logos stay, as the
+    credit rules ask. Returns the path relative to docs/."""
+    from PIL import Image
+    im = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+    im.thumbnail((width, width))
+    d = ROOT / "docs" / "frames"
+    d.mkdir(parents=True, exist_ok=True)
+    im.save(d / name, "JPEG", quality=80, optimize=True, progressive=True)
+    return f"frames/{name}"
 
 
 def calibrate():

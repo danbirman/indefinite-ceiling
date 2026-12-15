@@ -3,6 +3,7 @@ prediction whose verify time has passed, and rebuilds the public ledger."""
 import argparse
 import json
 import pathlib
+import time
 from datetime import datetime, timedelta, timezone
 
 from . import data, webcam
@@ -83,6 +84,8 @@ def score_webcams(now):
             if pos in done["webcam"]:
                 continue
             res = webcam.capture(rec["date"], pos, datetime.fromisoformat(pr["verify_utc"]), now)
+            for sh in webcam.LAST_SHOTS.pop(pos, []):
+                print(f"  {now:%H:%M}Z {pos} {sh['cam']} {sh.get('verdict')} {sh.get('note', '')}", flush=True)
             if res:
                 done["webcam"][pos] = res
                 changed = True
@@ -91,16 +94,50 @@ def score_webcams(now):
             o.write_text(json.dumps(done, indent=2) + "\n")
 
 
+def webcam_waiting(now, deadline):
+    """Earliest moment worth waking for: the opening of a webcam window not
+    yet settled that opens before deadline. None if nothing is left."""
+    best = None
+    for day in {(now - timedelta(hours=12)).astimezone(PT).date(), now.astimezone(PT).date()}:
+        p = PRED / f"{day.isoformat()}.json"
+        if not p.exists():
+            continue
+        rec = json.loads(p.read_text())
+        o = OUT / p.name
+        done = json.loads(o.read_text()).get("webcam", {}) if o.exists() else {}
+        for pos, pr in rec["predictions"].items():
+            if pos in done or pos not in webcam.CAMS:
+                continue
+            vt = datetime.fromisoformat(pr["verify_utc"])
+            opens = vt - webcam.CAPTURE_EARLY
+            if now > vt + webcam.CAPTURE_LATE + timedelta(minutes=20) or opens > deadline:
+                continue
+            best = opens if best is None else min(best, opens)
+    return best
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry", action="store_true",
                     help="print a prediction for right now; write nothing")
     ap.add_argument("--webcam", action="store_true",
                     help="only grab webcam frames due now, then rebuild the ledger")
+    ap.add_argument("--wait-hours", type=float, default=0,
+                    help="with --webcam: stay up this long for windows that open later "
+                         "(GitHub's scheduler skips slots, so one run must be enough)")
     a = ap.parse_args()
     now = datetime.now(timezone.utc)
     if a.webcam:
-        score_webcams(now)
+        deadline = now + timedelta(hours=a.wait_hours)
+        while True:
+            now = datetime.now(timezone.utc)
+            score_webcams(now)
+            nxt = webcam_waiting(now, deadline)
+            if nxt is None:  # an open window is always seen through to its close
+                break
+            nap = max(60, min(300, (nxt - now).total_seconds()))
+            print(f"waiting {nap:.0f}s for the next webcam window", flush=True)
+            time.sleep(nap)
         build_page(ROOT)
         return
     if a.dry:
