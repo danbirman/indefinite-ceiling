@@ -41,6 +41,7 @@ PARTIAL_AT = 0.6
 SOCKED_AT = 0.25
 MIN_SKY_BRIGHTNESS = 50  # 0-255; darker than this at the sky box: wait for light
 CAPTURE_EARLY = timedelta(minutes=5)
+LAST_SHOTS = {}  # pos -> shots from the latest attempt, for the job log
 CAPTURE_LATE = timedelta(minutes=50)  # 7am is before sunrise in winter
 
 
@@ -173,6 +174,7 @@ def capture(day, pos, vt, now):
         except Exception as e:
             rec["note"] = f"error: {str(e)[:150]}"
         shots.append(rec)
+    LAST_SHOTS[pos] = shots
     v = combine(shots)
     if v is None and not closing:
         return None  # dark, moved or down: try the next run

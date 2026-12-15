@@ -84,6 +84,8 @@ def score_webcams(now):
             if pos in done["webcam"]:
                 continue
             res = webcam.capture(rec["date"], pos, datetime.fromisoformat(pr["verify_utc"]), now)
+            for sh in webcam.LAST_SHOTS.pop(pos, []):
+                print(f"  {now:%H:%M}Z {pos} {sh['cam']} {sh.get('verdict')} {sh.get('note', '')}", flush=True)
             if res:
                 done["webcam"][pos] = res
                 changed = True
@@ -134,7 +136,7 @@ def main():
             if nxt is None or now >= deadline:
                 break
             nap = max(60, min(300, (nxt - now).total_seconds()))
-            print(f"waiting {nap:.0f}s for the next webcam window")
+            print(f"waiting {nap:.0f}s for the next webcam window", flush=True)
             time.sleep(nap)
         build_page(ROOT)
         return
