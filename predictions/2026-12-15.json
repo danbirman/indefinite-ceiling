@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-15",
+  "rule": "v1",
+  "inputs": {
+    "issued_utc": "2026-12-15T11:20:49.123331+00:00",
+    "sfo_spread_f": 3.0,
+    "ceilings_ft": {
+      "HAF": 1200.0,
+      "SFO": null
+    },
+    "lowest_ceiling_ft": 1200.0,
+    "gradient_sfo_sac_mb": -0.7,
+    "sounding_utc": "2026-12-15T00:00:00+00:00",
+    "inversion_base_m": 544,
+    "inversion_strength_c": 1.6
+  },
+  "predictions": {
+    "grandview": {
+      "question": "Is the top of Sutro Tower hidden from Grand View Park at 7am?",
+      "verify_utc": "2026-12-15T15:00:00+00:00",
+      "fog": true,
+      "points": 3,
+      "threshold": 2,
+      "reasons": [
+        "+2 ceiling 1,200 ft on the coast now",
+        "+1 SFO near saturation (3.0 F spread)"
+      ],
+      "missing_inputs": []
+    },
+    "eaglespoint": {
+      "question": "Is the Golden Gate Bridge's south tower hidden from Eagle's Point at sunset?",
+      "verify_utc": "2026-12-16T00:52:17.695547+00:00",
+      "fog": false,
+      "points": 3,
+      "threshold": 4,
+      "reasons": [
+        "+2 ceiling 1,200 ft on the coast now",
+        "+1 SFO near saturation (3.0 F spread)"
+      ],
+      "missing_inputs": []
+    }
+  }
+}
