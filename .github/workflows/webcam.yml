@@ -40,7 +40,7 @@ jobs:
         run: python -m forecast.webcam --calibrate
       - name: Wait for and grab the next webcam window
         if: ${{ !inputs.calibrate }}
-        run: python -m forecast.run --webcam --wait-hours 5
+        run: python -m forecast.run --webcam --wait-hours 4.5
       - name: Commit
         run: |
           git config user.name "fog-forecast-bot"

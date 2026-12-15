@@ -167,7 +167,8 @@ def capture(day, pos, vt, now):
         try:
             b = frames.get(cam["id"]) or _get(AC_FRAME.format(id=cam["id"]))
             frames[cam["id"]] = b
-            if not on_preset(b, cam):
+            rec["on_view"] = on_preset(b, cam)
+            if not rec["on_view"]:
                 rec["note"] = f"camera not on its home view ({cam['preset']})"
             else:
                 rec["verdict"], rec["ratio"], rec["note"] = judge(b, cam)
@@ -183,10 +184,11 @@ def capture(day, pos, vt, now):
         f = EVID / f"{day}-{pos}-{cid}.jpg"
         f.write_bytes(b)
         thumb = None
-        try:
-            thumb = save_thumb(b, f"{day}-{pos}-{cid}.jpg")
-        except Exception as e:
-            print("thumbnail failed", cid, e)
+        if any(r["cam"] == cid and r.get("on_view") for r in shots):
+            try:
+                thumb = save_thumb(b, f"{day}-{pos}-{cid}.jpg")
+            except Exception as e:
+                print("thumbnail failed", cid, e)
         for rec in shots:
             if rec["cam"] == cid:
                 rec["frame"] = str(f.relative_to(ROOT))

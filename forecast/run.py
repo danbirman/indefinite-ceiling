@@ -133,7 +133,7 @@ def main():
             now = datetime.now(timezone.utc)
             score_webcams(now)
             nxt = webcam_waiting(now, deadline)
-            if nxt is None or now >= deadline:
+            if nxt is None:  # an open window is always seen through to its close
                 break
             nap = max(60, min(300, (nxt - now).total_seconds()))
             print(f"waiting {nap:.0f}s for the next webcam window", flush=True)
