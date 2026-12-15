@@ -76,3 +76,18 @@ def test_webcam():
     vt = datetime(2026, 12, 13, 15, 0, tzinfo=timezone.utc)
     assert webcam.capture("x", "grandview", vt, vt - timedelta(minutes=30)) is None
     assert webcam.capture("x", "grandview", vt, vt + timedelta(hours=12)) is None
+
+
+def test_dec15_sea_of_cloud():
+    """Dawn Dec 15 2026: Nichol Knob sat inside fog and the fog lay below the
+    Sutro camera. Neither says anything about Sutro's top."""
+    import pathlib
+    from forecast import webcam
+    ev = pathlib.Path(__file__).resolve().parent.parent / "evidence"
+    nk, s2 = webcam.CAMS["grandview"]
+    a = webcam.judge((ev / "2026-12-15-grandview-nicholknob-cam01.jpg").read_bytes(), nk)
+    b = webcam.judge((ev / "2026-12-15-grandview-sutrotower-cam02.jpg").read_bytes(), s2)
+    assert a[0] is None and "in fog" in a[2], a
+    assert b[0] is None and "below the camera" in b[2], b
+    assert webcam.combine([{"role": "target", **dict(zip(("verdict",), a))},
+                           {"role": "in_cloud", **dict(zip(("verdict",), b))}]) is None

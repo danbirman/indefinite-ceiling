@@ -59,15 +59,23 @@ SUTRO2 = {"id": "sutrotower-cam02", "where": "Sutro Tower base, 254 m, looking a
 REFS = pathlib.Path(__file__).resolve().parent / "refs"
 BAR_Y = (1048, 1078)
 BAR_TOL = 2.0  # mean abs grey-level difference; same text scores ~0.05, other text ~10
+# Guards, measured on the frame shrunk 4x so dawn sensor noise drops out:
+#   near = foreground a few hundred metres from Nichol Knob. If it is gone the
+#          camera itself sits in fog and can say nothing about Sutro.
+#   far  = Mt Tam and the Marin Headlands from Sutro's base. If the rooftops
+#          below the camera vanish but this ridge stays, the fog is BELOW the
+#          camera (Dec 15 2026 dawn: a sea of cloud under Sutro), not around it.
+NICHOL_NEAR = {"near": _px(1040, 540, 1300, 680), "guard_sky": _px(800, 100, 1100, 200), "near_ref": 4.39}
+SUTRO2_FAR = {"far": _px(200, 430, 1100, 530), "guard_sky": _px(1100, 300, 1400, 400), "far_ref": 4.90}
 CAMS = {
     "grandview": [
-        {**NICHOL, "role": "target", "roi": _px(745, 236, 770, 262),
+        {**NICHOL, **NICHOL_NEAR, "role": "target", "roi": _px(745, 236, 770, 262),
          "sky": _px(800, 236, 825, 262), "ref": 1.17},
-        {**SUTRO2, "role": "in_cloud", "roi": _px(1300, 620, 1500, 720),
+        {**SUTRO2, **SUTRO2_FAR, "role": "in_cloud", "roi": _px(1300, 620, 1500, 720),
          "sky": _px(1100, 420, 1150, 484), "ref": 27.0},
     ],
     "eaglespoint": [
-        {**SUTRO2, "role": "target", "roi": _px(995, 488, 1045, 552),
+        {**SUTRO2, **SUTRO2_FAR, "role": "target", "roi": _px(995, 488, 1045, 552),
          "sky": _px(1100, 420, 1150, 484), "ref": 6.47},
     ],
 }
@@ -105,12 +113,16 @@ def _gray(b):
     return Image.open(io.BytesIO(b)).convert("L")
 
 
-def measure(img_bytes, roi):
-    """Brightness, contrast and edge energy inside roi (fractions of frame)."""
+def measure(img_bytes, roi, shrink=1):
+    """Brightness, contrast and edge energy inside roi (fractions of frame),
+    optionally after shrinking the box by an integer factor."""
+    from PIL import Image
     im = _gray(img_bytes)
     w, h = im.size
     x0, y0, x1, y1 = roi
     box = im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
+    if shrink > 1:
+        box = box.resize((max(2, box.width // shrink), max(2, box.height // shrink)), Image.BOX)
     bw, bh = box.size
     px = list(box.getdata())
     n = len(px)
@@ -137,8 +149,20 @@ def judge(img_bytes, cam):
     if s["brightness"] < MIN_SKY_BRIGHTNESS:
         return None, None, f"too dark (sky {s['brightness']})"
     r = (t["edges"] - s["edges"]) / cam["ref"]
+    note = f"target {t['edges']}, sky {s['edges']}"
+    g = measure(img_bytes, cam["guard_sky"], 4)["edges"] if "guard_sky" in cam else 0
+    if "near" in cam:
+        nr = (measure(img_bytes, cam["near"], 4)["edges"] - g) / cam["near_ref"]
+        if nr < SOCKED_AT:
+            return None, round(r, 2), f"camera itself in fog (foreground {nr:.2f}); {note}"
+    if "far" in cam:
+        fr = (measure(img_bytes, cam["far"], 4)["edges"] - g) / cam["far_ref"]
+        if cam["role"] == "in_cloud" and r < SOCKED_AT and fr >= SOCKED_AT:
+            return None, round(r, 2), f"fog below the camera, Marin ridge visible ({fr:.2f}); {note}"
+        if cam["role"] == "target" and fr < SOCKED_AT:
+            return None, round(r, 2), f"camera itself in cloud (Marin ridge {fr:.2f}); {note}"
     v = "clear" if r >= PARTIAL_AT else "partial" if r >= SOCKED_AT else "socked"
-    return v, round(r, 2), f"target {t['edges']}, sky {s['edges']}"
+    return v, round(r, 2), note
 
 
 def combine(shots):
