@@ -3,7 +3,7 @@
   "airport_proxy": {},
   "webcam": {
     "grandview": {
-      "verdict": "socked",
+      "verdict": null,
       "grabbed_utc": "2026-12-15T14:56:00.687621+00:00",
       "offset_min": -4,
       "shots": [
@@ -13,9 +13,9 @@
           "where": "Nichol Knob, Richmond, 19 km NE of Sutro",
           "credit": "ALERTCalifornia | UC San Diego",
           "on_view": true,
-          "verdict": "socked",
+          "verdict": null,
           "ratio": 0.23,
-          "note": "target 3.572, sky 3.304",
+          "note": "camera itself in fog (foreground -0.02); target 3.572, sky 3.304",
           "frame": "evidence/2026-12-15-grandview-nicholknob-cam01.jpg",
           "thumb": "frames/2026-12-15-grandview-nicholknob-cam01.jpg"
         },
@@ -25,16 +25,17 @@
           "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
           "credit": "ALERTCalifornia | UC San Diego",
           "on_view": true,
-          "verdict": "socked",
+          "verdict": null,
           "ratio": 0.01,
-          "note": "target 8.153, sky 7.871",
+          "note": "fog below the camera, Marin ridge visible (0.50); target 8.153, sky 7.871",
           "frame": "evidence/2026-12-15-grandview-sutrotower-cam02.jpg",
           "thumb": "frames/2026-12-15-grandview-sutrotower-cam02.jpg"
         }
-      ]
+      ],
+      "rescored": "2026-12-15: first scored 'socked' by a scorer that read fog around both cameras as fog over Sutro. Re-judged from the same archived frames after adding the foreground and Marin-ridge guards: Nichol Knob was inside fog itself, and the fog sat below the Sutro camera. No verdict."
     },
     "eaglespoint": {
-      "verdict": "partial",
+      "verdict": "clear",
       "grabbed_utc": "2026-12-16T00:47:17.696085+00:00",
       "offset_min": -5,
       "shots": [
@@ -44,13 +45,14 @@
           "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
           "credit": "ALERTCalifornia | UC San Diego",
           "on_view": true,
-          "verdict": "partial",
-          "ratio": 0.3,
-          "note": "target 2.94, sky 1.027",
+          "verdict": "clear",
+          "ratio": 0.52,
+          "note": "target 2.94, sky 1.027, light 0.57",
           "frame": "evidence/2026-12-15-eaglespoint-sutrotower-cam02.jpg",
           "thumb": "frames/2026-12-15-eaglespoint-sutrotower-cam02.jpg"
         }
-      ]
+      ],
+      "rescored": "2026-12-15: first scored 'partial'. Dusk light had flattened the whole view, not just the bridge; re-judged from the same archived frame with the light correction (detail divided by the Marin ridge's). Clear."
     }
   }
 }
