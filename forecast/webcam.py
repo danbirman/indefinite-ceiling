@@ -37,8 +37,9 @@ UA = {"User-Agent": "indefinite-ceiling fog study (github.com/danbirman/indefini
 AC_FRAME = "https://cameras.alertcalifornia.org/public-camera-data/{id}/latest-frame.jpg"
 CREDIT = "ALERTCalifornia | UC San Diego"
 
-PARTIAL_AT = 0.6
-SOCKED_AT = 0.25
+PARTIAL_AT = 0.4   # on the light-corrected ratio, see judge()
+SOCKED_AT = 0.2
+GUARD_GONE = 0.25
 MIN_SKY_BRIGHTNESS = 50  # 0-255; darker than this at the sky box: wait for light
 CAPTURE_EARLY = timedelta(minutes=5)
 LAST_SHOTS = {}  # pos -> shots from the latest attempt, for the job log
@@ -151,16 +152,24 @@ def judge(img_bytes, cam):
     r = (t["edges"] - s["edges"]) / cam["ref"]
     note = f"target {t['edges']}, sky {s['edges']}"
     g = measure(img_bytes, cam["guard_sky"], 4)["edges"] if "guard_sky" in cam else 0
+    light = 1.0
     if "near" in cam:
         nr = (measure(img_bytes, cam["near"], 4)["edges"] - g) / cam["near_ref"]
-        if nr < SOCKED_AT:
+        if nr < GUARD_GONE:
             return None, round(r, 2), f"camera itself in fog (foreground {nr:.2f}); {note}"
+        light = min(light, nr)
     if "far" in cam:
         fr = (measure(img_bytes, cam["far"], 4)["edges"] - g) / cam["far_ref"]
-        if cam["role"] == "in_cloud" and r < SOCKED_AT and fr >= SOCKED_AT:
+        if cam["role"] == "in_cloud" and r < SOCKED_AT and fr >= GUARD_GONE:
             return None, round(r, 2), f"fog below the camera, Marin ridge visible ({fr:.2f}); {note}"
-        if cam["role"] == "target" and fr < SOCKED_AT:
+        if cam["role"] == "target" and fr < GUARD_GONE:
             return None, round(r, 2), f"camera itself in cloud (Marin ridge {fr:.2f}); {note}"
+        light = min(light, fr)
+    # Dawn and dusk flatten everything, not just the landmark. The guard box
+    # loses detail with the light too, so divide by it: clear at dusk on
+    # Dec 15 2026 read 0.30 raw and 0.53 corrected.
+    r = r / light
+    note += f", light {light:.2f}" if light < 1 else ""
     v = "clear" if r >= PARTIAL_AT else "partial" if r >= SOCKED_AT else "socked"
     return v, round(r, 2), note
 

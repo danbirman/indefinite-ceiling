@@ -33,6 +33,26 @@
         }
       ],
       "rescored": "2026-12-15: first scored 'socked' by a scorer that read fog around both cameras as fog over Sutro. Re-judged from the same archived frames after adding the foreground and Marin-ridge guards: Nichol Knob was inside fog itself, and the fog sat below the Sutro camera. No verdict."
+    },
+    "eaglespoint": {
+      "verdict": "clear",
+      "grabbed_utc": "2026-12-16T00:47:17.696085+00:00",
+      "offset_min": -5,
+      "shots": [
+        {
+          "cam": "sutrotower-cam02",
+          "role": "target",
+          "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
+          "credit": "ALERTCalifornia | UC San Diego",
+          "on_view": true,
+          "verdict": "clear",
+          "ratio": 0.52,
+          "note": "target 2.94, sky 1.027, light 0.57",
+          "frame": "evidence/2026-12-15-eaglespoint-sutrotower-cam02.jpg",
+          "thumb": "frames/2026-12-15-eaglespoint-sutrotower-cam02.jpg"
+        }
+      ],
+      "rescored": "2026-12-15: first scored 'partial'. Dusk light had flattened the whole view, not just the bridge; re-judged from the same archived frame with the light correction (detail divided by the Marin ridge's). Clear."
     }
   }
 }

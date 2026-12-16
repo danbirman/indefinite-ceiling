@@ -91,3 +91,16 @@ def test_dec15_sea_of_cloud():
     assert b[0] is None and "below the camera" in b[2], b
     assert webcam.combine([{"role": "target", **dict(zip(("verdict",), a))},
                            {"role": "in_cloud", **dict(zip(("verdict",), b))}]) is None
+
+
+def test_dec15_dusk_is_clear():
+    """Sunset Dec 15 2026: the bridge plainly visible in dim light."""
+    import pathlib
+    from forecast import webcam
+    ev = pathlib.Path(__file__).resolve().parent.parent / "evidence"
+    v = webcam.judge((ev / "2026-12-15-eaglespoint-sutrotower-cam02.jpg").read_bytes(),
+                     webcam.CAMS["eaglespoint"][0])
+    assert v[0] == "clear", v
+    v = webcam.judge((ev / "2026-12-15-grandview-sutrotower-cam02.jpg").read_bytes(),
+                     webcam.CAMS["eaglespoint"][0])
+    assert v[0] == "socked", v  # dawn: the Golden Gate under the deck
