@@ -1,6 +1,8 @@
 {
   "date": "2026-12-17",
-  "airport_proxy": {},
+  "airport_proxy": {
+    "grandview": true
+  },
   "webcam": {
     "grandview": {
       "verdict": "socked",
