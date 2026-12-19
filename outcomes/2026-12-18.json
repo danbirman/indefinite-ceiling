@@ -2,5 +2,26 @@
   "date": "2026-12-18",
   "airport_proxy": {
     "grandview": false
+  },
+  "webcam": {
+    "eaglespoint": {
+      "verdict": "clear",
+      "grabbed_utc": "2026-12-19T01:12:52.466927+00:00",
+      "offset_min": 20,
+      "shots": [
+        {
+          "cam": "sutrotower-cam02",
+          "role": "target",
+          "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
+          "credit": "ALERTCalifornia | UC San Diego",
+          "on_view": true,
+          "verdict": "clear",
+          "ratio": 0.69,
+          "note": "target 11.563, sky 7.09",
+          "frame": "evidence/2026-12-18-eaglespoint-sutrotower-cam02.jpg",
+          "thumb": "frames/2026-12-18-eaglespoint-sutrotower-cam02.jpg"
+        }
+      ]
+    }
   }
 }
