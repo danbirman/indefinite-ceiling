@@ -37,12 +37,20 @@ UA = {"User-Agent": "indefinite-ceiling fog study (github.com/danbirman/indefini
 AC_FRAME = "https://cameras.alertcalifornia.org/public-camera-data/{id}/latest-frame.jpg"
 CREDIT = "ALERTCalifornia | UC San Diego"
 
-PARTIAL_AT = 0.6
-SOCKED_AT = 0.25
+PARTIAL_AT = 0.4   # on the light-corrected ratio, see judge()
+SOCKED_AT = 0.2
+GUARD_GONE = 0.25
 MIN_SKY_BRIGHTNESS = 50  # 0-255; darker than this at the sky box: wait for light
 CAPTURE_EARLY = timedelta(minutes=5)
 LAST_SHOTS = {}  # pos -> shots from the latest attempt, for the job log
 CAPTURE_LATE = timedelta(minutes=50)  # 7am is before sunrise in winter
+# After sunset the light only gets worse, and city lights read as detail
+# (Dec 17 2026: a frame 34 minutes after sunset scored "clear" off street lights).
+LATE = {"eaglespoint": timedelta(minutes=15)}
+
+
+def late_for(pos):
+    return LATE.get(pos, CAPTURE_LATE)
 
 
 def _px(x0, y0, x1, y1, w=1920, h=1080):
@@ -59,15 +67,23 @@ SUTRO2 = {"id": "sutrotower-cam02", "where": "Sutro Tower base, 254 m, looking a
 REFS = pathlib.Path(__file__).resolve().parent / "refs"
 BAR_Y = (1048, 1078)
 BAR_TOL = 2.0  # mean abs grey-level difference; same text scores ~0.05, other text ~10
+# Guards, measured on the frame shrunk 4x so dawn sensor noise drops out:
+#   near = foreground a few hundred metres from Nichol Knob. If it is gone the
+#          camera itself sits in fog and can say nothing about Sutro.
+#   far  = Mt Tam and the Marin Headlands from Sutro's base. If the rooftops
+#          below the camera vanish but this ridge stays, the fog is BELOW the
+#          camera (Dec 15 2026 dawn: a sea of cloud under Sutro), not around it.
+NICHOL_NEAR = {"near": _px(1040, 540, 1300, 680), "guard_sky": _px(800, 100, 1100, 200), "near_ref": 4.39}
+SUTRO2_FAR = {"far": _px(200, 430, 1100, 530), "guard_sky": _px(1100, 300, 1400, 400), "far_ref": 4.90}
 CAMS = {
     "grandview": [
-        {**NICHOL, "role": "target", "roi": _px(745, 236, 770, 262),
+        {**NICHOL, **NICHOL_NEAR, "role": "target", "roi": _px(745, 236, 770, 262),
          "sky": _px(800, 236, 825, 262), "ref": 1.17},
-        {**SUTRO2, "role": "in_cloud", "roi": _px(1300, 620, 1500, 720),
+        {**SUTRO2, **SUTRO2_FAR, "role": "in_cloud", "roi": _px(1300, 620, 1500, 720),
          "sky": _px(1100, 420, 1150, 484), "ref": 27.0},
     ],
     "eaglespoint": [
-        {**SUTRO2, "role": "target", "roi": _px(995, 488, 1045, 552),
+        {**SUTRO2, **SUTRO2_FAR, "role": "target", "roi": _px(995, 488, 1045, 552),
          "sky": _px(1100, 420, 1150, 484), "ref": 6.47},
     ],
 }
@@ -105,12 +121,16 @@ def _gray(b):
     return Image.open(io.BytesIO(b)).convert("L")
 
 
-def measure(img_bytes, roi):
-    """Brightness, contrast and edge energy inside roi (fractions of frame)."""
+def measure(img_bytes, roi, shrink=1):
+    """Brightness, contrast and edge energy inside roi (fractions of frame),
+    optionally after shrinking the box by an integer factor."""
+    from PIL import Image
     im = _gray(img_bytes)
     w, h = im.size
     x0, y0, x1, y1 = roi
     box = im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
+    if shrink > 1:
+        box = box.resize((max(2, box.width // shrink), max(2, box.height // shrink)), Image.BOX)
     bw, bh = box.size
     px = list(box.getdata())
     n = len(px)
@@ -137,8 +157,33 @@ def judge(img_bytes, cam):
     if s["brightness"] < MIN_SKY_BRIGHTNESS:
         return None, None, f"too dark (sky {s['brightness']})"
     r = (t["edges"] - s["edges"]) / cam["ref"]
+    note = f"target {t['edges']}, sky {s['edges']}"
+    g = measure(img_bytes, cam["guard_sky"], 4)["edges"] if "guard_sky" in cam else 0
+    light = 1.0
+    if "near" in cam:
+        nr = (measure(img_bytes, cam["near"], 4)["edges"] - g) / cam["near_ref"]
+        if nr < GUARD_GONE:
+            return None, round(r, 2), f"camera itself in fog (foreground {nr:.2f}); {note}"
+        light = min(light, nr)
+    if "far" in cam:
+        fr = (measure(img_bytes, cam["far"], 4)["edges"] - g) / cam["far_ref"]
+        if cam["role"] == "in_cloud":
+            # No light correction here: this camera only ever answers "in cloud".
+            if r >= SOCKED_AT:
+                return "clear", round(r, 2), f"rooftops below visible; {note}"
+            if fr >= GUARD_GONE:
+                return None, round(r, 2), f"fog below the camera, Marin ridge visible ({fr:.2f}); {note}"
+            return "socked", round(r, 2), f"camera in cloud: rooftops and Marin ridge gone ({fr:.2f}); {note}"
+        if fr < GUARD_GONE:
+            return None, round(r, 2), f"Marin ridge gone ({fr:.2f}): camera in cloud or too dim to judge; {note}"
+        light = min(light, fr)
+    # Dawn and dusk flatten everything, not just the landmark. The guard box
+    # loses detail with the light too, so divide by it: clear at dusk on
+    # Dec 15 2026 read 0.30 raw and 0.53 corrected.
+    r = r / light
+    note += f", light {light:.2f}" if light < 1 else ""
     v = "clear" if r >= PARTIAL_AT else "partial" if r >= SOCKED_AT else "socked"
-    return v, round(r, 2), f"target {t['edges']}, sky {s['edges']}"
+    return v, round(r, 2), note
 
 
 def combine(shots):
@@ -155,9 +200,9 @@ def combine(shots):
 def capture(day, pos, vt, now):
     """Returns an outcome dict when this position is settled (scored, or its
     window closed), else None so a later run tries again."""
-    if now < vt - CAPTURE_EARLY or now > vt + CAPTURE_LATE + timedelta(minutes=20):
+    if now < vt - CAPTURE_EARLY or now > vt + late_for(pos) + timedelta(minutes=20):
         return None  # not yet, or long gone: a frame from now would describe the wrong moment
-    closing = now > vt + CAPTURE_LATE
+    closing = now > vt + late_for(pos)
     cams = CAMS.get(pos, [])
     if not cams:
         return None

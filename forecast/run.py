@@ -110,7 +110,7 @@ def webcam_waiting(now, deadline):
                 continue
             vt = datetime.fromisoformat(pr["verify_utc"])
             opens = vt - webcam.CAPTURE_EARLY
-            if now > vt + webcam.CAPTURE_LATE + timedelta(minutes=20) or opens > deadline:
+            if now > vt + webcam.late_for(pos) + timedelta(minutes=20) or opens > deadline:
                 continue
             best = opens if best is None else min(best, opens)
     return best
