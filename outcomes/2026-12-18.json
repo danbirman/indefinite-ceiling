@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-18",
+  "airport_proxy": {
+    "grandview": false,
+    "eaglespoint": false
+  },
+  "webcam": {
+    "eaglespoint": {
+      "verdict": null,
+      "grabbed_utc": "2026-12-19T01:12:52.466927+00:00",
+      "offset_min": 20,
+      "shots": [
+        {
+          "cam": "sutrotower-cam02",
+          "role": "target",
+          "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
+          "credit": "ALERTCalifornia | UC San Diego",
+          "on_view": true,
+          "verdict": null,
+          "ratio": 0.69,
+          "note": "Marin ridge gone (0.19): camera in cloud or too dim to judge; target 11.563, sky 7.09",
+          "frame": "evidence/2026-12-18-eaglespoint-sutrotower-cam02.jpg",
+          "thumb": "frames/2026-12-18-eaglespoint-sutrotower-cam02.jpg"
+        }
+      ],
+      "rescored": "2026-12-20: first scored 'clear'; grabbed 20 min after sunset; too dim to judge. Re-judged from the same archived frame with PR 3's scorer: no verdict."
+    }
+  }
+}

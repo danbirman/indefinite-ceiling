@@ -104,3 +104,17 @@ def test_dec15_dusk_is_clear():
     v = webcam.judge((ev / "2026-12-15-grandview-sutrotower-cam02.jpg").read_bytes(),
                      webcam.CAMS["eaglespoint"][0])
     assert v[0] == "socked", v  # dawn: the Golden Gate under the deck
+
+
+def test_late_and_in_cloud():
+    import pathlib
+    from forecast import webcam
+    ev = pathlib.Path(__file__).resolve().parent.parent / "evidence"
+    s2_gv, s2_ep = webcam.CAMS["grandview"][1], webcam.CAMS["eaglespoint"][0]
+    # Dec 17 dawn: Sutro's base camera inside cloud.
+    assert webcam.judge((ev / "2026-12-17-grandview-sutrotower-cam02.jpg").read_bytes(), s2_gv)[0] == "socked"
+    # Dec 17, 34 min after sunset: street lights are not the bridge.
+    assert webcam.judge((ev / "2026-12-17-eaglespoint-sutrotower-cam02.jpg").read_bytes(), s2_ep)[0] is None
+    # Dec 19 sunset, overcast: the south tower is plainly there.
+    assert webcam.judge((ev / "2026-12-19-eaglespoint-sutrotower-cam02.jpg").read_bytes(), s2_ep)[0] == "clear"
+    assert webcam.late_for("eaglespoint") < webcam.late_for("grandview")

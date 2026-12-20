@@ -44,6 +44,13 @@ MIN_SKY_BRIGHTNESS = 50  # 0-255; darker than this at the sky box: wait for ligh
 CAPTURE_EARLY = timedelta(minutes=5)
 LAST_SHOTS = {}  # pos -> shots from the latest attempt, for the job log
 CAPTURE_LATE = timedelta(minutes=50)  # 7am is before sunrise in winter
+# After sunset the light only gets worse, and city lights read as detail
+# (Dec 17 2026: a frame 34 minutes after sunset scored "clear" off street lights).
+LATE = {"eaglespoint": timedelta(minutes=15)}
+
+
+def late_for(pos):
+    return LATE.get(pos, CAPTURE_LATE)
 
 
 def _px(x0, y0, x1, y1, w=1920, h=1080):
@@ -160,10 +167,15 @@ def judge(img_bytes, cam):
         light = min(light, nr)
     if "far" in cam:
         fr = (measure(img_bytes, cam["far"], 4)["edges"] - g) / cam["far_ref"]
-        if cam["role"] == "in_cloud" and r < SOCKED_AT and fr >= GUARD_GONE:
-            return None, round(r, 2), f"fog below the camera, Marin ridge visible ({fr:.2f}); {note}"
-        if cam["role"] == "target" and fr < GUARD_GONE:
-            return None, round(r, 2), f"camera itself in cloud (Marin ridge {fr:.2f}); {note}"
+        if cam["role"] == "in_cloud":
+            # No light correction here: this camera only ever answers "in cloud".
+            if r >= SOCKED_AT:
+                return "clear", round(r, 2), f"rooftops below visible; {note}"
+            if fr >= GUARD_GONE:
+                return None, round(r, 2), f"fog below the camera, Marin ridge visible ({fr:.2f}); {note}"
+            return "socked", round(r, 2), f"camera in cloud: rooftops and Marin ridge gone ({fr:.2f}); {note}"
+        if fr < GUARD_GONE:
+            return None, round(r, 2), f"Marin ridge gone ({fr:.2f}): camera in cloud or too dim to judge; {note}"
         light = min(light, fr)
     # Dawn and dusk flatten everything, not just the landmark. The guard box
     # loses detail with the light too, so divide by it: clear at dusk on
@@ -188,9 +200,9 @@ def combine(shots):
 def capture(day, pos, vt, now):
     """Returns an outcome dict when this position is settled (scored, or its
     window closed), else None so a later run tries again."""
-    if now < vt - CAPTURE_EARLY or now > vt + CAPTURE_LATE + timedelta(minutes=20):
+    if now < vt - CAPTURE_EARLY or now > vt + late_for(pos) + timedelta(minutes=20):
         return None  # not yet, or long gone: a frame from now would describe the wrong moment
-    closing = now > vt + CAPTURE_LATE
+    closing = now > vt + late_for(pos)
     cams = CAMS.get(pos, [])
     if not cams:
         return None
