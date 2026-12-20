@@ -1,7 +1,8 @@
 {
   "date": "2026-12-19",
   "airport_proxy": {
-    "grandview": false
+    "grandview": false,
+    "eaglespoint": false
   },
   "webcam": {
     "grandview": {
