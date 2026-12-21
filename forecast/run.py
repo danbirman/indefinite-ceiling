@@ -125,15 +125,22 @@ def main():
     ap.add_argument("--wait-hours", type=float, default=0,
                     help="with --webcam: stay up this long for windows that open later "
                          "(GitHub's scheduler skips slots, so one run must be enough)")
+    ap.add_argument("--stop-hours", type=float, default=0,
+                    help="with --webcam: hard stop after this long even inside an open "
+                         "window, so the job commits before GitHub's timeout kills it")
     a = ap.parse_args()
     now = datetime.now(timezone.utc)
     if a.webcam:
         deadline = now + timedelta(hours=a.wait_hours)
+        stop = now + timedelta(hours=a.stop_hours) if a.stop_hours else None
         while True:
             now = datetime.now(timezone.utc)
             score_webcams(now)
             nxt = webcam_waiting(now, deadline)
             if nxt is None:  # an open window is always seen through to its close
+                break
+            if stop and now >= stop:
+                print("stop-hours reached; leaving the window to a later run", flush=True)
                 break
             nap = max(60, min(300, (nxt - now).total_seconds()))
             print(f"waiting {nap:.0f}s for the next webcam window", flush=True)

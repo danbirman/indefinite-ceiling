@@ -28,7 +28,7 @@ concurrency: forecast
 jobs:
   grab:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,7 +40,7 @@ jobs:
         run: python -m forecast.webcam --calibrate
       - name: Wait for and grab the next webcam window
         if: ${{ !inputs.calibrate }}
-        run: python -m forecast.run --webcam --wait-hours 4.5
+        run: python -m forecast.run --webcam --wait-hours 4.5 --stop-hours 5.6
       - name: Commit
         run: |
           git config user.name "fog-forecast-bot"
