@@ -1,5 +1,6 @@
 """Score rule v2 on NOAA's public archive of airport reports (no key needed):
   python -m forecast.backtest_v2 --cache /tmp/isd     # about 370 MB
+  python -m forecast.backtest_v2 --recent             # days after NOAA's archive ends
 Prints the tables in backtest/v2.md. Development years are Jan 2013 to Oct
 2023. Held-out days start Nov 2023; v1 and persistence there come from
 backtest/days.json, so v1 is scored exactly as the first backtest scored it."""
@@ -12,6 +13,7 @@ import urllib.request
 from bisect import bisect_left, bisect_right
 from datetime import date, datetime, time, timedelta, timezone
 
+from . import data
 from .backtest import ROOT, season, stats
 from .rule import PT, airport_truth, features, predict as predict_v1, verify_time
 from .rule_v2 import predict as predict_v2
@@ -61,10 +63,47 @@ def load(cache, y0, y1):
     return met
 
 
+def table(rows):
+    print("| forecast | accuracy | fog days caught | false alarms | CSI |\n|---|---|---|---|---|")
+    for i, name in enumerate(("v1", "persistence", "v2", "always clear"), 1):
+        s = stats([(r[i], r[0]) for r in rows])
+        print(f"| {name} | {s['accuracy']} | {s['pod']} | {s['far'] if s['far'] is not None else ''} | {s['csi']} |")
+    print()
+
+
+def recent(after="2025-08-25"):
+    """The same check on days.json days NOAA's archive does not reach, from IEM."""
+    days = [r for r in json.loads((ROOT / "backtest" / "days.json").read_text()) if r["date"] >= after]
+    lo, end = date.fromisoformat(after), date.fromisoformat(days[-1]["date"])
+    groups = {}
+    while lo <= end:
+        hi = min(lo + timedelta(days=60), end + timedelta(days=1))
+        t0, t1 = (datetime.combine(x, time(0), timezone.utc) for x in (lo - timedelta(days=1), hi + timedelta(days=1)))
+        met = data.fetch_metars(t0, t1, ["SFO", "HAF", "OAK"])
+        for r in days:
+            d = date.fromisoformat(r["date"])
+            if not lo <= d < hi:
+                continue
+            v2 = predict_v2(met, datetime.combine(d, time(4, 15), PT).astimezone(timezone.utc))
+            name = "winter 2025-26" if "2025-11" <= r["date"] < "2026-05" else \
+                   "Nov to Dec 12 2026" if r["date"] >= "2026-11" else "Aug 25 to Oct 2025, May to Oct 2026"
+            for pos in v2:
+                x = r[pos]
+                if x["truth"] is not None:
+                    groups.setdefault((pos, name), []).append((x["truth"], x["fog"], x["persist"], v2[pos], False))
+        lo = hi
+    for key, rows in groups.items():
+        print("###", ", ".join(key), f"({len(rows)} days, {sum(r[0] for r in rows)} foggy)\n")
+        table(rows)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", default="/tmp/isd")
+    ap.add_argument("--recent", action="store_true")
     a = ap.parse_args()
+    if a.recent:
+        return recent()
     met = load(pathlib.Path(a.cache), 2013, 2025)
     times = {s: [o["t"] for o in v] for s, v in met.items()}
     first = {r["date"]: r for r in json.loads((ROOT / "backtest" / "days.json").read_text())}
@@ -91,11 +130,7 @@ def main():
     print(f"verdicts agree with days.json: {agree} of {shared}; last day {last}\n")
     for key, rows in groups.items():
         print("###", ", ".join(key), f"({len(rows)} days, {sum(r[0] for r in rows)} foggy)\n")
-        print("| forecast | accuracy | fog days caught | false alarms | CSI |\n|---|---|---|---|---|")
-        for i, name in enumerate(("v1", "persistence", "v2", "always clear"), 1):
-            s = stats([(r[i], r[0]) for r in rows])
-            print(f"| {name} | {s['accuracy']} | {s['pod']} | {s['far'] if s['far'] is not None else ''} | {s['csi']} |")
-        print()
+        table(rows)
 
 
 if __name__ == "__main__":
