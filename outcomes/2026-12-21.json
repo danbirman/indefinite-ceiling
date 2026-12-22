@@ -6,7 +6,7 @@
   },
   "webcam": {
     "grandview": {
-      "verdict": "socked",
+      "verdict": null,
       "grabbed_utc": "2026-12-21T14:55:00.000897+00:00",
       "offset_min": -5,
       "shots": [
@@ -15,9 +15,10 @@
           "role": "target",
           "where": "Nichol Knob, Richmond, 19 km NE of Sutro",
           "credit": "ALERTCalifornia | UC San Diego",
-          "on_view": false,
-          "note": "camera not on its home view (X:-154.37 Y:-10.25 Z:1.0)",
-          "frame": "evidence/2026-12-21-grandview-nicholknob-cam01.jpg"
+          "on_view": true,
+          "note": "night mode: too dark to see the landmark, or to call it hidden",
+          "frame": "evidence/2026-12-21-grandview-nicholknob-cam01.jpg",
+          "verdict": null
         },
         {
           "cam": "sutrotower-cam02",
@@ -25,13 +26,14 @@
           "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
           "credit": "ALERTCalifornia | UC San Diego",
           "on_view": true,
-          "verdict": "socked",
+          "verdict": null,
           "ratio": 0.09,
-          "note": "camera in cloud: rooftops and Marin ridge gone (0.07); target 5.825, sky 3.292",
+          "note": "city lights below visible, so the camera is not in cloud; target 5.825, sky 3.292",
           "frame": "evidence/2026-12-21-grandview-sutrotower-cam02.jpg",
           "thumb": "frames/2026-12-21-grandview-sutrotower-cam02.jpg"
         }
-      ]
+      ],
+      "rescored": "2026-12-22: first scored 'socked'. The Sutro camera was not in cloud: its frame shows city lights far below through a wet lens, and the scorer took the dark hills for fog. Re-judged from the same archived frames after adding a street-light check and a night-mode check. It was too dark for either camera to show the mast. No verdict. The prediction is unchanged."
     },
     "eaglespoint": {
       "verdict": "clear",

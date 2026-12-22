@@ -126,12 +126,12 @@ def test_unsettled_window_keeps_nearest_frame():
     from datetime import timedelta
     from forecast import webcam
     tmp = pathlib.Path(tempfile.mkdtemp())
-    saved = (webcam.ROOT, webcam.EVID, webcam._get, webcam.on_preset, webcam.judge)
+    saved = (webcam.ROOT, webcam.EVID, webcam._get, webcam.aimed, webcam.judge)
     seen = []
     try:
         webcam.ROOT, webcam.EVID = tmp, tmp / "evidence"
         webcam._get = lambda url: f"frame{len(seen)}".encode()
-        webcam.on_preset = lambda b, cam: cam["role"] == "in_cloud"
+        webcam.aimed = lambda b, cam: cam if cam["role"] == "in_cloud" else None
         webcam.judge = lambda b, cam: (seen.append(b) or "clear", 0.8, "rooftops below visible")
         vt = datetime(2026, 12, 22, 15, 0, tzinfo=timezone.utc)
         out = None
@@ -141,5 +141,50 @@ def test_unsettled_window_keeps_nearest_frame():
         assert out["verdict"] is None and out["offset_min"] == 1
         assert not webcam.NEAREST
     finally:
-        webcam.ROOT, webcam.EVID, webcam._get, webcam.on_preset, webcam.judge = saved
+        webcam.ROOT, webcam.EVID, webcam._get, webcam.aimed, webcam.judge = saved
         shutil.rmtree(tmp)
+
+
+def test_nichol_nudged_aim():
+    """Since Dec 15 2026 Nichol Knob rests 0.02 degrees off the first aim."""
+    from forecast import webcam
+    ev = pathlib.Path(__file__).resolve().parent.parent / "evidence"
+    nk, s2 = webcam.CAMS["grandview"]
+    def look(day):
+        b = (ev / f"2026-12-{day}-grandview-nicholknob-cam01.jpg").read_bytes()
+        cam = webcam.aimed(b, nk)
+        assert cam, day
+        return webcam.judge(b, cam)
+    assert look(22)[0] == "clear"          # mast plainly on the horizon
+    assert look(17)[0] is None and look(21)[0] is None  # night mode
+    ref = (pathlib.Path(webcam.REFS) / "nicholknob-cam01-clear.jpg").read_bytes()
+    assert webcam.aimed(ref, nk)["roi"] == nk["roi"]
+    assert webcam.judge(ref, webcam.aimed(ref, nk))[0] == "clear"
+
+
+def test_lights_below_are_not_cloud():
+    from forecast import webcam
+    ev = pathlib.Path(__file__).resolve().parent.parent / "evidence"
+    s2 = webcam.CAMS["grandview"][1]
+    v = webcam.judge((ev / "2026-12-21-grandview-sutrotower-cam02.jpg").read_bytes(), s2)
+    assert v[0] is None and "lights" in v[2], v
+    v = webcam.judge((ev / "2026-12-17-grandview-sutrotower-cam02.jpg").read_bytes(), s2)
+    assert v[0] == "socked", v  # blank frame, not one light
+
+
+def test_rule_v2():
+    from datetime import timedelta
+    from forecast import rule_v2
+    t = datetime(2026, 1, 10, 12, 15, tzinfo=timezone.utc)
+    ob = lambda h, ft, dew=50.0: {"t": t - timedelta(hours=h), "dwpf": dew,
+                                  "layers": [("OVC", ft)] if ft else []}
+    met = {"HAF": [ob(1.2, 900.0), ob(0.2, 900.0)], "OAK": [ob(0.3, None)]}
+    assert rule_v2.predict(met, t) == {"grandview": True, "eaglespoint": True}
+    met["OAK"] = [ob(0.3, None, dew=40.0)]  # dry air: the evening call drops
+    assert rule_v2.predict(met, t) == {"grandview": True, "eaglespoint": False}
+    met["HAF"] = [ob(1.2, None), ob(0.2, 900.0)]  # ceiling only just arrived
+    met["OAK"] = [ob(0.3, None)]
+    assert rule_v2.predict(met, t) == {"grandview": True, "eaglespoint": False}
+    met = {"HAF": [ob(0.2, None)], "OAK": [ob(0.3, 800.0)]}
+    assert rule_v2.predict(met, t) == {"grandview": True, "eaglespoint": False}
+    assert rule_v2.predict({}, t) == {"grandview": False, "eaglespoint": False}

@@ -13,6 +13,9 @@ The sky box carries sensor noise and JPEG grain, which rise at dawn; taking it
 away leaves the detail that belongs to the landmark. Fog erases that detail.
 
     ratio = (target - sky) / (clear_target - clear_sky)
+A camera can be nudged for good. "aims" lists every resting aim we have checked,
+each with its own bar image and how far the view moved in pixels.
+
     ratio >= PARTIAL_AT -> clear;  >= SOCKED_AT -> partial;  else socked
 
 Grand View has a second sensor: Sutro Tower's own base camera at 254 m. If the
@@ -40,6 +43,9 @@ CREDIT = "ALERTCalifornia | UC San Diego"
 PARTIAL_AT = 0.4   # on the light-corrected ratio, see judge()
 SOCKED_AT = 0.2
 GUARD_GONE = 0.25
+NIGHT_CHROMA = 3   # mean colour spread; night-mode frames are grey (0.2), dawn ones 14+
+LIGHT_ABOVE = 60   # a street light is this much brighter than the frame around it...
+MIN_LIGHT_PX = 500  # ...and lights below the camera fill this many pixels
 MIN_SKY_BRIGHTNESS = 50  # 0-255; darker than this at the sky box: wait for light
 CAPTURE_EARLY = timedelta(minutes=5)
 LAST_SHOTS = {}  # pos -> shots from the latest attempt, for the job log
@@ -61,7 +67,11 @@ def _px(x0, y0, x1, y1, w=1920, h=1080):
 # ref = (target - sky) edge energy on those frames.
 # bar = x range (pixels, y 1048 to 1078) of the "X:.. Y:.. Z:.." text.
 NICHOL = {"id": "nicholknob-cam01", "where": "Nichol Knob, Richmond, 19 km NE of Sutro",
-          "preset": "X:-154.37 Y:-10.25 Z:1.0", "bar": (375, 720)}
+          "preset": "X:-154.37 Y:-10.25 Z:1.0", "bar": (375, 720),
+          # Dec 15 2026, 4:08pm: an operator re-aimed it by 0.02 degrees and it
+          # has rested there since. The view moved 2 px left and 10 px up.
+          "aims": [("nicholknob-cam01-bar.png", (0, 0)),
+                   ("nicholknob-cam01-bar-dec15.png", (-2, -10))]}
 SUTRO2 = {"id": "sutrotower-cam02", "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
           "preset": "X:-18.60 Y:-2.73 Z:1.0", "bar": (296, 547)}
 REFS = pathlib.Path(__file__).resolve().parent / "refs"
@@ -102,18 +112,52 @@ def _get(url, tries=3, timeout=40):
     raise RuntimeError(f"fetch failed: {url}: {last}")
 
 
-def on_preset(img_bytes, cam):
-    """True if the frame's information bar shows the home preset."""
+def aimed(img_bytes, cam):
+    """cam with its boxes moved to fit this frame, or None if the frame's
+    information bar shows none of the aims we have checked."""
     from PIL import Image, ImageChops
     im = _gray(img_bytes)
     if im.size != (1920, 1080):
-        return False
+        return None
     x0, x1 = cam["bar"]
     bar = im.crop((x0, BAR_Y[0], x1, BAR_Y[1]))
-    ref = Image.open(REFS / f"{cam['id']}-bar.png").convert("L")
-    d = ImageChops.difference(bar, ref).histogram()
-    mad = sum(i * n for i, n in enumerate(d)) / max(sum(d), 1)
-    return mad <= BAR_TOL
+    for name, (dx, dy) in cam.get("aims") or [(f"{cam['id']}-bar.png", (0, 0))]:
+        ref = Image.open(REFS / name).convert("L")
+        d = ImageChops.difference(bar, ref).histogram()
+        if sum(i * n for i, n in enumerate(d)) / max(sum(d), 1) <= BAR_TOL:
+            move = _px(dx, dy, dx, dy)
+            return {**cam, **{k: tuple(v + m for v, m in zip(cam[k], move))
+                              for k in ("roi", "sky", "near", "far", "guard_sky") if k in cam}}
+    return None
+
+
+def on_preset(img_bytes, cam):
+    """True if the frame's information bar shows a known resting aim."""
+    return aimed(img_bytes, cam) is not None
+
+
+def night_mode(img_bytes):
+    """True for the grey infrared frames the cameras send before daylight."""
+    from PIL import Image
+    im = Image.open(io.BytesIO(img_bytes)).convert("RGB")
+    w, h = im.size
+    # skip the logos and the information bar
+    im = im.crop((0, h // 6, w, int(h * 0.95))).resize((160, 90), Image.BOX)
+    px = list(im.getdata())
+    return sum(max(p) - min(p) for p in px) / len(px) < NIGHT_CHROMA
+
+
+def lights_below(img_bytes):
+    """True if street lights show in the band of rooftops under Sutro's base."""
+    im = _gray(img_bytes)
+    w, h = im.size
+    hist = im.crop((0, int(0.52 * h), w, int(0.73 * h))).histogram()
+    half, seen, median = sum(hist) / 2, 0, 0
+    for median, n in enumerate(hist):
+        seen += n
+        if seen >= half:
+            break
+    return sum(hist[median + LIGHT_ABOVE + 1:]) >= MIN_LIGHT_PX
 
 
 def _gray(b):
@@ -156,6 +200,8 @@ def judge(img_bytes, cam):
     t, s = measure(img_bytes, cam["roi"]), measure(img_bytes, cam["sky"])
     if s["brightness"] < MIN_SKY_BRIGHTNESS:
         return None, None, f"too dark (sky {s['brightness']})"
+    if cam.get("role") == "target" and night_mode(img_bytes):
+        return None, None, "night mode: too dark to see the landmark, or to call it hidden"
     r = (t["edges"] - s["edges"]) / cam["ref"]
     note = f"target {t['edges']}, sky {s['edges']}"
     g = measure(img_bytes, cam["guard_sky"], 4)["edges"] if "guard_sky" in cam else 0
@@ -173,6 +219,9 @@ def judge(img_bytes, cam):
                 return "clear", round(r, 2), f"rooftops below visible; {note}"
             if fr >= GUARD_GONE:
                 return None, round(r, 2), f"fog below the camera, Marin ridge visible ({fr:.2f}); {note}"
+            if lights_below(img_bytes):
+                # Dec 21 2026, before dawn: wet lens, dark hills, city lights plain.
+                return None, round(r, 2), f"city lights below visible, so the camera is not in cloud; {note}"
             return "socked", round(r, 2), f"camera in cloud: rooftops and Marin ridge gone ({fr:.2f}); {note}"
         if fr < GUARD_GONE:
             return None, round(r, 2), f"Marin ridge gone ({fr:.2f}): camera in cloud or too dim to judge; {note}"
@@ -218,11 +267,12 @@ def capture(day, pos, vt, now):
         try:
             b = frames.get(cam["id"]) or _get(AC_FRAME.format(id=cam["id"]))
             frames[cam["id"]] = b
-            rec["on_view"] = on_preset(b, cam)
+            at = aimed(b, cam)
+            rec["on_view"] = at is not None
             if not rec["on_view"]:
                 rec["note"] = f"camera not on its home view ({cam['preset']})"
             else:
-                rec["verdict"], rec["ratio"], rec["note"] = judge(b, cam)
+                rec["verdict"], rec["ratio"], rec["note"] = judge(b, at)
         except Exception as e:
             rec["note"] = f"error: {str(e)[:150]}"
         shots.append(rec)
@@ -279,8 +329,9 @@ def calibrate():
         for cam in cams:
             b = _get(AC_FRAME.format(id=cam["id"]))
             (out / f"{stamp}-{cam['id']}.jpg").write_bytes(b)
+            at = aimed(b, cam)
             print(pos, cam["id"], cam["role"],
-                  "on home view" if on_preset(b, cam) else "OFF home view", judge(b, cam))
+                  "on home view" if at else "OFF home view", judge(b, at or cam))
 
 
 if __name__ == "__main__":
