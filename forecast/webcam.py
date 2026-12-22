@@ -197,6 +197,12 @@ def combine(shots):
     return order[vs[len(vs) // 2]] if vs else None
 
 
+# Unsettled attempts seen by this process, per position: (|offset|, now, shots, frames).
+# When a window closes with no verdict, the attempt nearest the verify time is
+# the one recorded, so the ledger shows the 7am frame and not the 7:50 one.
+NEAREST = {}
+
+
 def capture(day, pos, vt, now):
     """Returns an outcome dict when this position is settled (scored, or its
     window closed), else None so a later run tries again."""
@@ -222,8 +228,15 @@ def capture(day, pos, vt, now):
         shots.append(rec)
     LAST_SHOTS[pos] = shots
     v = combine(shots)
-    if v is None and not closing:
-        return None  # dark, moved or down: try the next run
+    if v is None:
+        gap = abs((now - vt).total_seconds())
+        if pos not in NEAREST or gap < NEAREST[pos][0]:
+            NEAREST[pos] = (gap, now, shots, frames)
+        if not closing:
+            return None  # dark, moved or down: try the next run
+        _, now, shots, frames = NEAREST.pop(pos)
+    else:
+        NEAREST.pop(pos, None)
     for cid, b in frames.items():
         EVID.mkdir(exist_ok=True)
         f = EVID / f"{day}-{pos}-{cid}.jpg"

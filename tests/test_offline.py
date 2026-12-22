@@ -118,3 +118,28 @@ def test_late_and_in_cloud():
     # Dec 19 sunset, overcast: the south tower is plainly there.
     assert webcam.judge((ev / "2026-12-19-eaglespoint-sutrotower-cam02.jpg").read_bytes(), s2_ep)[0] == "clear"
     assert webcam.late_for("eaglespoint") < webcam.late_for("grandview")
+
+
+def test_unsettled_window_keeps_nearest_frame():
+    """Dec 22: Nichol off view all window, Sutro in_cloud clear. The outcome
+    must carry the frame nearest 7am, not the last one at window close."""
+    from datetime import timedelta
+    from forecast import webcam
+    tmp = pathlib.Path(tempfile.mkdtemp())
+    saved = (webcam.ROOT, webcam.EVID, webcam._get, webcam.on_preset, webcam.judge)
+    seen = []
+    try:
+        webcam.ROOT, webcam.EVID = tmp, tmp / "evidence"
+        webcam._get = lambda url: f"frame{len(seen)}".encode()
+        webcam.on_preset = lambda b, cam: cam["role"] == "in_cloud"
+        webcam.judge = lambda b, cam: (seen.append(b) or "clear", 0.8, "rooftops below visible")
+        vt = datetime(2026, 12, 22, 15, 0, tzinfo=timezone.utc)
+        out = None
+        for m in (-4, 1, 20, 51):
+            out = webcam.capture("2026-12-22", "grandview", vt, vt + timedelta(minutes=m))
+            assert (out is None) == (m < 50)
+        assert out["verdict"] is None and out["offset_min"] == 1
+        assert not webcam.NEAREST
+    finally:
+        webcam.ROOT, webcam.EVID, webcam._get, webcam.on_preset, webcam.judge = saved
+        shutil.rmtree(tmp)
