@@ -152,14 +152,26 @@ def shot_order(files):
 
 # ------------------------------------------------------------------ manifest
 
-def load_manifest(folder):
+def expected_order(count, without=()):
+    """The shooting order for this many frames, or None if it fits no known set."""
+    if not without:
+        return SEQUENCES.get(count)
+    order = [(b, p) for b, p in FULL if b not in without]
+    return {len(order): order, len(order) + 1: order + REPEAT}.get(count)
+
+
+def load_manifest(folder, without=()):
     """Rows of file, band, pol. SET/frames.csv wins; otherwise the shooting
     order is assumed from the number of frames and written there to check."""
     folder = Path(folder)
     path = folder / "frames.csv"
     if not path.exists():
         files = shot_order(raw_files(folder / "raw"))
-        if len(files) not in SEQUENCES:
+        order = expected_order(len(files), without)
+        if order is None and without:
+            raise SystemExit(f"{len(files)} raw frames in {folder / 'raw'} do not fit a set "
+                             f"without {', '.join(without)}. Write {path} by hand")
+        if order is None:
             raise SystemExit(
                 f"{len(files)} raw frames in {folder / 'raw'}, and the known sets have "
                 f"{', '.join(map(str, sorted(SEQUENCES)))}. Write {path} by hand: "
@@ -167,7 +179,7 @@ def load_manifest(folder):
         with path.open("w", newline="") as f:
             out = csv.writer(f)
             out.writerow(["file", "band", "pol"])
-            out.writerows([p.name, b, a] for p, (b, a) in zip(files, SEQUENCES[len(files)]))
+            out.writerows([p.name, b, a] for p, (b, a) in zip(files, order))
     rows = []
     with path.open(newline="") as f:
         for n, row in enumerate(csv.DictReader(f), 2):
@@ -179,6 +191,10 @@ def load_manifest(folder):
                 raise SystemExit(f"{path}:{n}: {file} not found")
             rows.append({"file": file, "band": band, "pol": pol,
                          "shutter": float(row.get("shutter") or 0) or None})
+    clash = {r["band"] for r in rows} & set(without)
+    if clash:
+        raise SystemExit(f"{path} already lists {', '.join(sorted(clash))} frames. "
+                         "Correct it, or delete it and run again")
     return rows
 
 
@@ -437,12 +453,13 @@ def load_config(folder, path=None):
     return cfg
 
 
-def analyze(folder, darks=None, flats=None, config=None, rois=None, align=False, maps=True):
+def analyze(folder, darks=None, flats=None, config=None, rois=None, align=False, maps=True,
+            without=()):
     folder = Path(folder)
     cfg = load_config(folder, config)
     if rois:
         cfg["rois"] = rois
-    rows = load_manifest(folder)
+    rows = load_manifest(folder, without)
     notes = []
     cal = Calibration(darks or folder / "darks", flats or folder / "flats", notes)
 
@@ -730,7 +747,8 @@ def summary(result):
 
 
 def glare(h_file, v_file, band, roi, darks=None):
-    """Polarizer efficiency from a reflection shot at H and V."""
+    """Polarizer efficiency from a reflection shot at H and V. Positive when H
+    is brighter, as it must be for glare off a level surface."""
     notes = []
     cal = Calibration(darks, None, notes)
     cal._flats[band] = None  # one spot at one place: no flat needed
@@ -742,7 +760,7 @@ def glare(h_file, v_file, band, roi, darks=None):
         if clipped[s].mean() > 0.01:
             raise SystemExit(f"{Path(p).name}: the glare is clipped, shorten the exposure")
         means.append(box_mean(x[s])[0] / f.exposure)
-    return abs(means[0] - means[1]) / sum(means), notes
+    return (means[0] - means[1]) / sum(means), notes
 
 
 # ----------------------------------------------------------------------- cli
@@ -766,14 +784,18 @@ def named_box(text):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="camera.fogset")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    missing = {"action": "append", "default": [], "choices": [b for b in BANDS if b != "450"],
+               "help": "a filter that was not shot, can be repeated"}
     p = sub.add_parser("frames", help="list which file is which frame")
     p.add_argument("set")
+    p.add_argument("--without", **missing)
     p = sub.add_parser("analyze", help="measure one set")
     p.add_argument("set")
     p.add_argument("--darks", help="folder of dark frames, default SET/darks")
     p.add_argument("--flats", help="folder of flats, one subfolder per band, default SET/flats")
     p.add_argument("--config", help="default SET/config.json")
     p.add_argument("--roi", action="append", type=named_box, metavar="NAME=x,y,w,h")
+    p.add_argument("--without", **missing)
     p.add_argument("--align", action="store_true", help="undo camera movement within a band")
     p.add_argument("--no-maps", action="store_true")
     p = sub.add_parser("glare", help="polarizer efficiency from a reflection")
@@ -784,16 +806,19 @@ def main(argv=None):
     p.add_argument("--darks")
     a = ap.parse_args(argv)
     if a.cmd == "frames":
-        for row in load_manifest(a.set):
+        for row in load_manifest(a.set, a.without):
             print(f"{row['file'].name:<20} {row['band']:<5} {row['pol']}")
     elif a.cmd == "analyze":
         print(summary(analyze(a.set, a.darks, a.flats, a.config, dict(a.roi or []),
-                              a.align, not a.no_maps)))
+                              a.align, not a.no_maps, a.without)))
     else:
         e, notes = glare(a.h, a.v, a.band, a.roi, a.darks)
-        print(f"{a.band}: at least {e:.1%} efficient. "
-              + ("Works here." if e > 0.9 else "Weak or badly angled glare: retry near 55 degrees, "
+        print(f"{a.band}: at least {abs(e):.1%} efficient, brighter at {'H' if e > 0 else 'V'}. "
+              + ("Works here." if abs(e) > 0.9 else "Weak or badly angled glare: retry near 55 degrees, "
                  f'and if it stays low set "polarizer_efficiency": {{"{a.band}": null}}.'))
+        if e < -0.1:
+            print("Glare off a level surface is brightest at H. Either H and V are swapped on "
+                  "the polarizer, or the reflection came from an upright surface.")
         print("\n".join(notes))
 
 

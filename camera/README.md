@@ -30,6 +30,8 @@ The script works out which frame is which from the count:
 | 13 | no 850 frames, plus the repeat |
 | 12 | no 850 frames, no repeat |
 
+If a filter was not shot, say so with `--without 550` (repeat it for more than one). Do this on the first run: 13 frames without 550 look the same as 13 without 850.
+
 It writes its reading to `frames.csv` (`file,band,pol`). Edit that file if a frame was lost or shot out of order; it is never overwritten. Bands are `450 550 650 850 open`, and polarizer positions are `H V D none` (`D` is 45°). An optional `shutter` column, in seconds, is for bulb exposures.
 
 ## Folder layout
@@ -80,11 +82,13 @@ It also warns about clipping, weak signal, camera movement (`--align` undoes it 
 - `polarizer_efficiency`: `null` means the polarizer does nothing in that band, so only brightness is reported. A band left out is treated as perfect and marked `efficiency unverified`; a weak polarizer then makes DoLP read low.
 - `response`: camera, lens and filter response per band. Until this is measured, band ratios compare one day with another but are not a true spectrum, and no spectral exponent is given.
 
-**Glare test for the polarizer.** Shoot a lamp's reflection off a window at about 55° from perpendicular, at H and at V, once per band:
+**Glare test for the polarizer.** Shoot a lamp's reflection off a level glass tabletop at about 55° from perpendicular, at H and at V, once per band. Use a halogen or incandescent lamp, or a candle: household LEDs emit almost nothing at 850.
 
 ```
 python -m camera.fogset glare H.CR2 V.CR2 --band 850 --roi x,y,w,h
 ```
+
+It also checks the marks: glare off a level surface is brightest at H. Don't use a window for this, because an upright pane with the lamp to one side gives vertical glare. If V is brighter, the script says so.
 
 It prints a minimum efficiency, because the glare itself is never perfectly polarized. Over 90% passes. Use it as pass or fail, not as the number for `polarizer_efficiency`.
 

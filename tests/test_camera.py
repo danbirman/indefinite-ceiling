@@ -217,6 +217,23 @@ def test_glare(tmp_path):
         cam.expose(tmp_path / f"{name}.dng", "450", angle, scene("450"), 1.0, 0, 1 / 8)
     e, _ = fogset.glare(tmp_path / "H.dng", tmp_path / "V.dng", "450", [240, 180, 160, 120])
     assert abs(e - .96) < .01
+    e, _ = fogset.glare(tmp_path / "V.dng", tmp_path / "H.dng", "450", [240, 180, 160, 120])
+    assert abs(e + .96) < .01  # swapped marks change the sign
+
+
+def test_set_without_550(tmp_path):
+    seq = [f for f in fogset.FULL if f[0] != "550"] + fogset.REPEAT
+    s = make_set(tmp_path / "s", sequence=seq)
+    res = fogset.analyze(s, maps=False, without=["550"])
+    assert set(res["bands"]) == {"450", "650", "850", "open"}
+    for band in res["bands"]:
+        assert abs(box(res, band)["dolp"] - TRUTH[band][0]) < .004, band
+    assert not any("Check frames.csv" in n for n in res["notes"])
+    (s / "frames.csv").unlink()
+    res = fogset.analyze(s, maps=False)  # forgetting the option is caught by colour
+    assert any("labelled 550 but R" in n for n in res["notes"])
+    with pytest.raises(SystemExit, match="already lists 550"):
+        fogset.analyze(s, maps=False, without=["550"])
 
 
 def test_flats_fix_the_corners(tmp_path):
