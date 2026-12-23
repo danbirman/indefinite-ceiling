@@ -1,6 +1,8 @@
 {
   "date": "2026-12-23",
-  "airport_proxy": {},
+  "airport_proxy": {
+    "grandview": false
+  },
   "webcam": {
     "grandview": {
       "verdict": "clear",
