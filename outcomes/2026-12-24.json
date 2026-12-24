@@ -5,7 +5,8 @@
   },
   "webcam": {
     "grandview": {
-      "verdict": "socked",
+      "verdict": null,
+      "rescored": "2026-12-24: first scored 'socked'. The Twin Peaks ridge beside the tower is sharp under high cloud and city lights show below the Sutro camera, but sensor grain in the dawn frame swamped the thin mast, and the scorer read that as fog. Re-judged from the same archived frame after adding a grain check. The mast can't be made out either way. No verdict. The prediction is unchanged.",
       "grabbed_utc": "2026-12-24T15:03:06.034902+00:00",
       "offset_min": 3,
       "shots": [
@@ -15,9 +16,9 @@
           "where": "Nichol Knob, Richmond, 19 km NE of Sutro",
           "credit": "ALERTCalifornia | UC San Diego",
           "on_view": true,
-          "verdict": "socked",
+          "verdict": null,
           "ratio": 0.02,
-          "note": "target 4.789, sky 4.782, light 0.34",
+          "note": "too grainy to tell a clear landmark from a hidden one; target 4.789, sky 4.782, light 0.34",
           "frame": "evidence/2026-12-24-grandview-nicholknob-cam01.jpg",
           "thumb": "frames/2026-12-24-grandview-nicholknob-cam01.jpg"
         },

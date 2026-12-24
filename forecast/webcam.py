@@ -46,6 +46,7 @@ GUARD_GONE = 0.25
 NIGHT_CHROMA = 3   # mean colour spread; night-mode frames are grey (0.2), dawn ones 14+
 LIGHT_ABOVE = 60   # a street light is this much brighter than the frame around it...
 MIN_LIGHT_PX = 500  # ...and lights below the camera fill this many pixels
+GRAIN = 0.25       # patches of empty sky differ by about this share of their own edge energy (2 sd)
 MIN_SKY_BRIGHTNESS = 50  # 0-255; darker than this at the sky box: wait for light
 CAPTURE_EARLY = timedelta(minutes=5)
 LAST_SHOTS = {}  # pos -> shots from the latest attempt, for the job log
@@ -229,6 +230,10 @@ def judge(img_bytes, cam):
     # Dawn and dusk flatten everything, not just the landmark. The guard box
     # loses detail with the light too, so divide by it: clear at dusk on
     # Dec 15 2026 read 0.30 raw and 0.53 corrected.
+    if cam["ref"] * light < GRAIN * s["edges"]:
+        # Dec 24 2026, 7:03am: ridges sharp under high cloud, but sensor grain
+        # swamped the thin mast and the scorer called it socked. Wait for light.
+        return None, round(r / light, 2), f"too grainy to tell a clear landmark from a hidden one; {note}, light {light:.2f}"
     r = r / light
     note += f", light {light:.2f}" if light < 1 else ""
     v = "clear" if r >= PARTIAL_AT else "partial" if r >= SOCKED_AT else "socked"

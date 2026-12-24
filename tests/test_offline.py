@@ -188,3 +188,18 @@ def test_rule_v2():
     met = {"HAF": [ob(0.2, None)], "OAK": [ob(0.3, 800.0)]}
     assert rule_v2.predict(met, t) == {"grandview": True, "eaglespoint": False}
     assert rule_v2.predict({}, t) == {"grandview": False, "eaglespoint": False}
+
+
+def test_grain_is_not_fog():
+    """Dec 24 2026, 7:03am: ridges sharp, mast lost in sensor grain."""
+    from forecast import webcam
+    ev = pathlib.Path(__file__).resolve().parent.parent / "evidence"
+    nk = webcam.CAMS["grandview"][0]
+    def look(day):
+        b = (ev / f"2026-12-{day}-grandview-nicholknob-cam01.jpg").read_bytes()
+        return webcam.judge(b, webcam.aimed(b, nk))
+    v = look(24)
+    assert v[0] is None and "grainy" in v[2], v
+    assert look(22)[0] == "clear"  # full light: still scored
+    b = (ev / "2026-12-23-eaglespoint-sutrotower-cam02.jpg").read_bytes()
+    assert webcam.judge(b, webcam.CAMS["eaglespoint"][0])[0] == "clear"  # a big landmark survives grain
