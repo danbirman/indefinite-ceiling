@@ -22,6 +22,12 @@ Grand View has a second sensor: Sutro Tower's own base camera at 254 m. If the
 rooftops a kilometre below it vanish, the camera is in cloud, so the top of
 the tower (555 m) is too. That can only ever say "socked".
 
+Its third is a backup on Mt Tam (750 m, above most fog), used only when Nichol
+Knob gives no verdict. The mast is a few pixels wide there, so the test is
+whether its column stands out from the columns of sky beside it (mast_line()).
+It has been checked on one clear dawn and never in fog, so it can only ever
+say "clear": not finding the mast there means nothing yet.
+
 Dan's photo in photos.csv always outranks this. Full frames, information bar
 and logos intact, are archived in evidence/ as ALERTCalifornia's crediting
 rules ask; credit "ALERTCalifornia | UC San Diego".
@@ -48,6 +54,7 @@ LIGHT_ABOVE = 60   # a street light is this much brighter than the frame around 
 MIN_LIGHT_PX = 500  # ...and lights below the camera fill this many pixels
 GRAIN = 0.25       # patches of empty sky differ by about this share of their own edge energy (2 sd)
 MIN_SKY_BRIGHTNESS = 50  # 0-255; darker than this at the sky box: wait for light
+MAST_SEEN = 5      # sd by which the mast's column is darker than sky; clear frames 5.5+, empty sky under 4
 CAPTURE_EARLY = timedelta(minutes=5)
 LAST_SHOTS = {}  # pos -> shots from the latest attempt, for the job log
 CAPTURE_LATE = timedelta(minutes=50)  # 7am is before sunrise in winter
@@ -75,6 +82,8 @@ NICHOL = {"id": "nicholknob-cam01", "where": "Nichol Knob, Richmond, 19 km NE of
                    ("nicholknob-cam01-bar-dec15.png", (-2, -10))]}
 SUTRO2 = {"id": "sutrotower-cam02", "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
           "preset": "X:-18.60 Y:-2.73 Z:1.0", "bar": (296, 547)}
+MTTAM = {"id": "mttam-cam01", "where": "Mt Tam, 750 m, looking south over the fog",
+         "preset": "X:+163.10 Y:-4.75 Z:1.4", "bar": (390, 690)}
 REFS = pathlib.Path(__file__).resolve().parent / "refs"
 BAR_Y = (1048, 1078)
 BAR_TOL = 2.0  # mean abs grey-level difference; same text scores ~0.05, other text ~10
@@ -89,9 +98,12 @@ SUTRO2_FAR = {"far": _px(200, 430, 1100, 530), "guard_sky": _px(1100, 300, 1400,
 CAMS = {
     "grandview": [
         {**NICHOL, **NICHOL_NEAR, "role": "target", "roi": _px(745, 236, 770, 262),
-         "sky": _px(800, 236, 825, 262), "ref": 1.17},
+         "sky": _px(800, 236, 825, 262), "ref": 1.17,
+         "mast": _px(753, 240, 764, 257)},
         {**SUTRO2, **SUTRO2_FAR, "role": "in_cloud", "roi": _px(1300, 620, 1500, 720),
          "sky": _px(1100, 420, 1150, 484), "ref": 27.0},
+        # Found at x 511 by day and 514 to 515 at dawn, Dec 22 and 25 2026.
+        {**MTTAM, "role": "backup", "mast": _px(506, 379, 517, 393)},
     ],
     "eaglespoint": [
         {**SUTRO2, **SUTRO2_FAR, "role": "target", "roi": _px(995, 488, 1045, 552),
@@ -128,7 +140,7 @@ def aimed(img_bytes, cam):
         if sum(i * n for i, n in enumerate(d)) / max(sum(d), 1) <= BAR_TOL:
             move = _px(dx, dy, dx, dy)
             return {**cam, **{k: tuple(v + m for v, m in zip(cam[k], move))
-                              for k in ("roi", "sky", "near", "far", "guard_sky") if k in cam}}
+                              for k in ("roi", "sky", "near", "far", "guard_sky", "mast") if k in cam}}
     return None
 
 
@@ -196,8 +208,35 @@ def measure(img_bytes, roi, shrink=1):
             "edges": round(e / max(cnt, 1), 3)}
 
 
+def mast_line(img_bytes, box, reach=80):
+    """How many standard deviations darker than its neighbours the mast's
+    column is, against the same measure on the sky either side.
+
+    Averaging each column over the mast's height cancels sensor grain, which
+    is random, and keeps the mast, which is a straight vertical line."""
+    im = _gray(img_bytes)
+    w, h = im.size
+    x0, y0, x1, y1 = (round(v * n) for v, n in zip(box, (w, h, w, h)))
+    left = x0 - reach
+    strip = im.crop((left - 6, y0, x1 + reach + 6, y1))
+    sw, sh = strip.size
+    px = list(strip.getdata())
+    col = [sum(px[x::sw]) / sh for x in range(sw)]
+    dip = [(sum(col[i - 6:i - 2]) + sum(col[i + 3:i + 7])) / 8 - col[i] for i in range(6, sw - 6)]
+    a, b = x0 - left, x1 - left
+    sky = dip[:a - 7] + dip[b + 7:]  # the mast darkens its close neighbours' baseline
+    mean = sum(sky) / len(sky)
+    sd = (sum((d - mean) ** 2 for d in sky) / len(sky)) ** 0.5
+    return max(dip[a:b]) / max(sd, 0.1)
+
+
 def judge(img_bytes, cam):
     """(verdict or None, ratio or None, note)."""
+    if cam.get("role") == "backup":
+        m = mast_line(img_bytes, cam["mast"])
+        if m >= MAST_SEEN:
+            return "clear", None, f"mast stands out from the sky, {m:.1f} sd"
+        return None, None, f"mast not found ({m:.1f} sd); never checked in fog, so no verdict"
     t, s = measure(img_bytes, cam["roi"]), measure(img_bytes, cam["sky"])
     if s["brightness"] < MIN_SKY_BRIGHTNESS:
         return None, None, f"too dark (sky {s['brightness']})"
@@ -237,17 +276,26 @@ def judge(img_bytes, cam):
     r = r / light
     note += f", light {light:.2f}" if light < 1 else ""
     v = "clear" if r >= PARTIAL_AT else "partial" if r >= SOCKED_AT else "socked"
+    if v != "socked" and "mast" in cam:
+        # Dec 25 2026, 7:04am: grain alone passed for detail in 5 of 27 patches
+        # of empty sky, so the detail has to line up as a mast.
+        m = mast_line(img_bytes, cam["mast"])
+        if m < MAST_SEEN:
+            return None, round(r, 2), f"detail but no mast line ({m:.1f} sd), so it may be grain; {note}"
+        note += f", mast line {m:.1f} sd"
     return v, round(r, 2), note
 
 
 def combine(shots):
     """In-cloud sensor can force socked; otherwise the target cameras decide
-    (median, ties go foggier)."""
+    (median, ties go foggier). A backup counts only when no target could say."""
     if any(s.get("role") == "in_cloud" and s.get("verdict") == "socked" for s in shots):
         return "socked"
     order = ["clear", "partial", "socked"]
     vs = sorted(order.index(s["verdict"]) for s in shots
                 if s.get("role") == "target" and s.get("verdict"))
+    if not vs and any(s.get("role") == "backup" and s.get("verdict") == "clear" for s in shots):
+        return "clear"
     return order[vs[len(vs) // 2]] if vs else None
 
 

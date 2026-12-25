@@ -62,7 +62,8 @@ def _frame(r, gh):
     """The day's webcam frame for this row, linked to the full-size original."""
     c = r.get("camrec") or {}
     shots = [s for s in c.get("shots", []) if s.get("thumb")]
-    shots.sort(key=lambda s: s.get("role") != "target")
+    # The frame that decided comes first; a target that could not say, next.
+    shots.sort(key=lambda s: (s.get("role") == "in_cloud", not s.get("verdict")))
     if not shots:
         return ""
     s = shots[0]
