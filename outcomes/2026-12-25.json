@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-25",
+  "airport_proxy": {},
+  "webcam": {
+    "grandview": {
+      "verdict": "clear",
+      "grabbed_utc": "2026-12-25T15:04:16.415757+00:00",
+      "offset_min": 4,
+      "shots": [
+        {
+          "cam": "nicholknob-cam01",
+          "role": "target",
+          "where": "Nichol Knob, Richmond, 19 km NE of Sutro",
+          "credit": "ALERTCalifornia | UC San Diego",
+          "on_view": true,
+          "verdict": "clear",
+          "ratio": 1.29,
+          "note": "target 1.495, sky 0.96, light 0.36",
+          "frame": "evidence/2026-12-25-grandview-nicholknob-cam01.jpg",
+          "thumb": "frames/2026-12-25-grandview-nicholknob-cam01.jpg"
+        },
+        {
+          "cam": "sutrotower-cam02",
+          "role": "in_cloud",
+          "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
+          "credit": "ALERTCalifornia | UC San Diego",
+          "on_view": true,
+          "verdict": "clear",
+          "ratio": 0.38,
+          "note": "rooftops below visible; target 16.967, sky 6.756",
+          "frame": "evidence/2026-12-25-grandview-sutrotower-cam02.jpg",
+          "thumb": "frames/2026-12-25-grandview-sutrotower-cam02.jpg"
+        }
+      ]
+    }
+  }
+}
