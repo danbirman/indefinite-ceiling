@@ -23,7 +23,7 @@ rooftops a kilometre below it vanish, the camera is in cloud, so the top of
 the tower (555 m) is too. That can only ever say "socked".
 
 Its third is a backup on Mt Tam (750 m, above most fog), used only when Nichol
-Knob gives no verdict. The mast is a few pixels wide there, so the test is
+Knob gives no verdict or to hold back a fog verdict it contradicts. The mast is a few pixels wide there, so the test is
 whether its column stands out from the columns of sky beside it (mast_line()).
 It has been checked on one clear dawn and never in fog, so it can only ever
 say "clear": not finding the mast there means nothing yet.
@@ -55,7 +55,7 @@ MIN_LIGHT_PX = 500  # ...and lights below the camera fill this many pixels
 GRAIN = 0.25       # patches of empty sky differ by about this share of their own edge energy (2 sd)
 MIN_SKY_BRIGHTNESS = 50  # 0-255; darker than this at the sky box: wait for light
 MAST_SEEN = 5      # sd by which the mast's column is darker than sky; Nichol Knob needs edge detail as well
-BACKUP_SEEN = 5.5  # Mt Tam has no second test; empty sky there reached 4.6 on Dec 25 2026
+BACKUP_SEEN = 5.5  # Mt Tam has no second test; 1 of 900 patches of sky passed on Dec 25 2026, a cloud edge
 CAPTURE_EARLY = timedelta(minutes=5)
 LAST_SHOTS = {}  # pos -> shots from the latest attempt, for the job log
 CAPTURE_LATE = timedelta(minutes=50)  # 7am is before sunrise in winter
@@ -289,15 +289,21 @@ def judge(img_bytes, cam):
 
 def combine(shots):
     """In-cloud sensor can force socked; otherwise the target cameras decide
-    (median, ties go foggier). A backup counts only when no target could say."""
-    if any(s.get("role") == "in_cloud" and s.get("verdict") == "socked" for s in shots):
-        return "socked"
+    (median, ties go foggier). A backup that sees the landmark settles it when
+    no target could say, and holds back a verdict of fog it contradicts."""
+    seen = any(s.get("role") == "backup" and s.get("verdict") == "clear" for s in shots)
     order = ["clear", "partial", "socked"]
     vs = sorted(order.index(s["verdict"]) for s in shots
                 if s.get("role") == "target" and s.get("verdict"))
-    if not vs and any(s.get("role") == "backup" and s.get("verdict") == "clear" for s in shots):
-        return "clear"
-    return order[vs[len(vs) // 2]] if vs else None
+    if any(s.get("role") == "in_cloud" and s.get("verdict") == "socked" for s in shots):
+        v = "socked"
+    else:
+        v = order[vs[len(vs) // 2]] if vs else None
+    if not seen:
+        return v
+    # Dec 25 2026, 7:48am: a small cloud on Nichol Knob's 19 km line of sight
+    # hid the mast there while Mt Tam still saw it. Look again later.
+    return "clear" if v in (None, "clear") else None
 
 
 # Unsettled attempts seen by this process, per position: (|offset|, now, shots, frames).

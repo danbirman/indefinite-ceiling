@@ -233,6 +233,10 @@ def test_mast_line():
     shot = lambda role, v: {"role": role, "verdict": v}
     c = webcam.combine
     assert c([shot("target", None), shot("backup", "clear")]) == "clear"
-    assert c([shot("target", "socked"), shot("backup", "clear")]) == "socked"
-    assert c([shot("backup", "clear"), shot("in_cloud", "socked")]) == "socked"
+    assert c([shot("target", "socked"), shot("backup", None)]) == "socked"
+    assert c([shot("backup", "clear"), shot("in_cloud", "socked")]) is None
+    # 7:48am: a cloud between Nichol Knob and Sutro is not fog at Sutro
+    f = lambda cam: (ev / "calibration" / f"20261225T1548Z-{cam['id']}.jpg").read_bytes()
+    a, b = (shot(cam["role"], webcam.judge(f(cam), webcam.aimed(f(cam), cam))[0]) for cam in (nk, mt))
+    assert (a["verdict"], b["verdict"]) == ("socked", "clear") and c([a, b]) is None
     assert c([shot("target", None), shot("backup", None)]) is None
