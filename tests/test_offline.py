@@ -84,7 +84,7 @@ def test_dec15_sea_of_cloud():
     import pathlib
     from forecast import webcam
     ev = pathlib.Path(__file__).resolve().parent.parent / "evidence"
-    nk, s2 = webcam.CAMS["grandview"]
+    nk, s2 = webcam.CAMS["grandview"][:2]
     a = webcam.judge((ev / "2026-12-15-grandview-nicholknob-cam01.jpg").read_bytes(), nk)
     b = webcam.judge((ev / "2026-12-15-grandview-sutrotower-cam02.jpg").read_bytes(), s2)
     assert a[0] is None and "in fog" in a[2], a
@@ -149,7 +149,7 @@ def test_nichol_nudged_aim():
     """Since Dec 15 2026 Nichol Knob rests 0.02 degrees off the first aim."""
     from forecast import webcam
     ev = pathlib.Path(__file__).resolve().parent.parent / "evidence"
-    nk, s2 = webcam.CAMS["grandview"]
+    nk, s2 = webcam.CAMS["grandview"][:2]
     def look(day):
         b = (ev / f"2026-12-{day}-grandview-nicholknob-cam01.jpg").read_bytes()
         cam = webcam.aimed(b, nk)
@@ -203,3 +203,40 @@ def test_grain_is_not_fog():
     assert look(22)[0] == "clear"  # full light: still scored
     b = (ev / "2026-12-23-eaglespoint-sutrotower-cam02.jpg").read_bytes()
     assert webcam.judge(b, webcam.CAMS["eaglespoint"][0])[0] == "clear"  # a big landmark survives grain
+
+
+def test_mast_line():
+    """Dec 25 2026: grain passed for a clear mast, and Mt Tam saw the real one."""
+    from forecast import webcam
+    ev = pathlib.Path(__file__).resolve().parent.parent / "evidence"
+    nk, _, mt = webcam.CAMS["grandview"]
+    b = (ev / "2026-12-25-grandview-nicholknob-cam01.jpg").read_bytes()
+    at = webcam.aimed(b, nk)
+    assert webcam.judge(b, at)[0] == "clear"
+    def beside(box, dx):
+        return (box[0] + dx / 1920, box[1], box[2] + dx / 1920, box[3])
+    fooled = 0
+    for dx in range(30, 161, 10):  # same rows, empty sky
+        away = {**at, "roi": beside(at["roi"], dx), "mast": beside(at["mast"], dx)}
+        assert webcam.judge(b, away)[0] in (None, "socked"), dx
+        away.pop("mast")
+        fooled += webcam.judge(b, away)[0] == "clear"
+    assert fooled, "this frame is here because edge detail alone was fooled"
+
+    look = lambda t: (ev / "calibration" / f"20261225T{t}Z-mttam-cam01.jpg").read_bytes()
+    light, dark = look("1506"), look("1445")
+    assert webcam.judge(light, webcam.aimed(light, mt))[0] == "clear"
+    v = webcam.judge(dark, webcam.aimed(dark, mt))
+    assert v[0] is None and "never checked in fog" in v[2], v
+    assert webcam.aimed(light, nk) is None  # another camera's bar never matches
+
+    shot = lambda role, v: {"role": role, "verdict": v}
+    c = webcam.combine
+    assert c([shot("target", None), shot("backup", "clear")]) == "clear"
+    assert c([shot("target", "socked"), shot("backup", None)]) == "socked"
+    assert c([shot("backup", "clear"), shot("in_cloud", "socked")]) is None
+    # 7:48am: a cloud between Nichol Knob and Sutro is not fog at Sutro
+    f = lambda cam: (ev / "calibration" / f"20261225T1548Z-{cam['id']}.jpg").read_bytes()
+    a, b = (shot(cam["role"], webcam.judge(f(cam), webcam.aimed(f(cam), cam))[0]) for cam in (nk, mt))
+    assert (a["verdict"], b["verdict"]) == ("socked", "clear") and c([a, b]) is None
+    assert c([shot("target", None), shot("backup", None)]) is None
