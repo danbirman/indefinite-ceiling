@@ -54,7 +54,8 @@ LIGHT_ABOVE = 60   # a street light is this much brighter than the frame around 
 MIN_LIGHT_PX = 500  # ...and lights below the camera fill this many pixels
 GRAIN = 0.25       # patches of empty sky differ by about this share of their own edge energy (2 sd)
 MIN_SKY_BRIGHTNESS = 50  # 0-255; darker than this at the sky box: wait for light
-MAST_SEEN = 5      # sd by which the mast's column is darker than sky; clear frames 5.5+, empty sky under 4
+MAST_SEEN = 5      # sd by which the mast's column is darker than sky; Nichol Knob needs edge detail as well
+BACKUP_SEEN = 5.5  # Mt Tam has no second test; empty sky there reached 4.6 on Dec 25 2026
 CAPTURE_EARLY = timedelta(minutes=5)
 LAST_SHOTS = {}  # pos -> shots from the latest attempt, for the job log
 CAPTURE_LATE = timedelta(minutes=50)  # 7am is before sunrise in winter
@@ -234,7 +235,7 @@ def judge(img_bytes, cam):
     """(verdict or None, ratio or None, note)."""
     if cam.get("role") == "backup":
         m = mast_line(img_bytes, cam["mast"])
-        if m >= MAST_SEEN:
+        if m >= BACKUP_SEEN:
             return "clear", None, f"mast stands out from the sky, {m:.1f} sd"
         return None, None, f"mast not found ({m:.1f} sd); never checked in fog, so no verdict"
     t, s = measure(img_bytes, cam["roi"]), measure(img_bytes, cam["sky"])
