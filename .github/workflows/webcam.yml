@@ -8,7 +8,13 @@ on:
     - cron: "33 13 * * *"
     - cron: "11 14 * * *"
     - cron: "41 14 * * *"
-    # Evening: 2:07 to 4:49pm PST; sunset runs 4:50 to 8:35pm across the year.
+    # Evening: sunset runs 4:50 to 8:35pm across the year. In December 2026
+    # GitHub started slots 3 to 6 hours late, so the 2pm ones came after winter
+    # sunset. The first four (10:37am to 1:19pm PST) are there to arrive before it.
+    - cron: "37 18 * * *"
+    - cron: "23 19 * * *"
+    - cron: "41 20 * * *"
+    - cron: "19 21 * * *"
     - cron: "7 22 * * *"
     - cron: "37 22 * * *"
     - cron: "13 23 * * *"
@@ -31,6 +37,11 @@ jobs:
     timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Runs queue behind each other for hours. Without this, a queued run
+          # checks out the commit from when it was scheduled, misses the score
+          # the run ahead of it just pushed, takes it again and fails to push.
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

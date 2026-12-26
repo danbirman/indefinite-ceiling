@@ -26,6 +26,11 @@ jobs:
     timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Runs queue behind each other for hours. Without this, a queued run
+          # checks out the commit from when it was scheduled, misses the score
+          # the run ahead of it just pushed, takes it again and fails to push.
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
