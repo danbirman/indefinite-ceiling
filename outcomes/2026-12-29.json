@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-29",
+  "airport_proxy": {},
+  "webcam": {
+    "grandview": {
+      "verdict": "socked",
+      "grabbed_utc": "2026-12-29T15:19:20.209572+00:00",
+      "offset_min": 19,
+      "shots": [
+        {
+          "cam": "nicholknob-cam01",
+          "role": "target",
+          "where": "Nichol Knob, Richmond, 19 km NE of Sutro",
+          "credit": "ALERTCalifornia | UC San Diego",
+          "on_view": true,
+          "verdict": "socked",
+          "ratio": -0.03,
+          "note": "target 1.926, sky 1.94, light 0.44",
+          "frame": "evidence/2026-12-29-grandview-nicholknob-cam01.jpg",
+          "thumb": "frames/2026-12-29-grandview-nicholknob-cam01.jpg"
+        },
+        {
+          "cam": "sutrotower-cam02",
+          "role": "in_cloud",
+          "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
+          "credit": "ALERTCalifornia | UC San Diego",
+          "on_view": true,
+          "verdict": null,
+          "ratio": 0.01,
+          "note": "city lights below visible, so the camera is not in cloud; target 8.536, sky 8.346",
+          "frame": "evidence/2026-12-29-grandview-sutrotower-cam02.jpg",
+          "thumb": "frames/2026-12-29-grandview-sutrotower-cam02.jpg"
+        },
+        {
+          "cam": "mttam-cam01",
+          "role": "backup",
+          "where": "Mt Tam, 750 m, looking south over the fog",
+          "credit": "ALERTCalifornia | UC San Diego",
+          "on_view": true,
+          "verdict": null,
+          "ratio": null,
+          "note": "mast not found (1.7 sd); never checked in fog, so no verdict",
+          "frame": "evidence/2026-12-29-grandview-mttam-cam01.jpg",
+          "thumb": "frames/2026-12-29-grandview-mttam-cam01.jpg"
+        }
+      ]
+    }
+  }
+}
