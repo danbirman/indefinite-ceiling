@@ -37,6 +37,22 @@
           "frame": "evidence/2026-12-31-grandview-mttam-cam01.jpg"
         }
       ]
+    },
+    "eaglespoint": {
+      "verdict": null,
+      "grabbed_utc": "2027-01-01T01:00:17.160778+00:00",
+      "offset_min": 0,
+      "shots": [
+        {
+          "cam": "sutrotower-cam02",
+          "role": "target",
+          "where": "Sutro Tower base, 254 m, looking at the Golden Gate",
+          "credit": "ALERTCalifornia | UC San Diego",
+          "on_view": false,
+          "note": "camera not on its home view (X:-18.60 Y:-2.73 Z:1.0)",
+          "frame": "evidence/2026-12-31-eaglespoint-sutrotower-cam02.jpg"
+        }
+      ]
     }
   }
 }
